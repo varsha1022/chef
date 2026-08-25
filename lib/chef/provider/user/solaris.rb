@@ -134,7 +134,7 @@ class Chef
           end
           buffer.close
 
-          # FIXME: mostly duplicates code with file provider deploying a file
+          # NOTE: mostly duplicates code with file provider deploying a file
           s = ::File.stat(PASSWORD_FILE)
           mode = s.mode & 0o7777
           uid  = s.uid
