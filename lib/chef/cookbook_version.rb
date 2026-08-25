@@ -570,10 +570,9 @@ class Chef
     def <=>(other)
       raise Chef::Exceptions::CookbookVersionNameMismatch if name != other.name
 
-      # FIXME: can we change the interface to the Metadata class such
-      # that metadata.version returns a Chef::Version instance instead
-      # of a string?
-      Chef::Version.new(version) <=> Chef::Version.new(other.version)
+      left_version = metadata.version.is_a?(Chef::Version) ? metadata.version : Chef::Version.new(metadata.version)
+      right_version = other.metadata.version.is_a?(Chef::Version) ? other.metadata.version : Chef::Version.new(other.metadata.version)
+      left_version <=> right_version
     end
 
     def cookbook_manifest
