@@ -152,7 +152,7 @@ class Chef
         @url.port
       end
 
-      # FIXME: yard with @yield
+      # @yield [Net::HTTPResponse] response The Net::HTTPResponse yielded to the block, if a block is provided.
       def request(method, url, body, headers)
         request = req_to_rack(method, url, body, headers)
         res = ChefZero::SocketlessServerMap.request(port, request)
