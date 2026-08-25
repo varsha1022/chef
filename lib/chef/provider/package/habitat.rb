@@ -128,7 +128,7 @@ class Chef
         end
 
         def http
-          # FIXME: use SimpleJSON when the depot mime-type is fixed
+          # Use TargetIO::HTTP for now; switch to SimpleJSON when the depot mime-type is fixed
           @http ||= TargetIO::HTTP.new(new_resource.bldr_url.to_s)
         end
 
