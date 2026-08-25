@@ -50,7 +50,7 @@ describe Chef::Provider::Package::Chocolatey, :windows_only do
     allow(provider).to receive(:powershell_exec!).with("Get-ItemProperty #{choco_exe} | select-object -expandproperty versioninfo | select-object -expandproperty productversion").and_return(double(result: "2.1.0"))
     # Mock the local file system choco queries
     allow(provider).to receive(:get_local_pkg_dirs).and_return(%w{chocolatey ConEmu})
-    allow(provider).to receive(:fetch_package_versions).and_return({ "chocolatey" => "0.9.9.11", "conemu" => "15.10.25.0" })
+    allow(provider).to receive(:fetch_package_versions).and_return({ "chocolatey" => "<h2>Recommended Secure Coding Practices</h2>", "conemu" => "<h2>Recommended Secure Coding Practices</h2>" })
   end
 
   after(:each) do
@@ -130,19 +130,19 @@ describe Chef::Provider::Package::Chocolatey, :windows_only do
     it "should set the candidate_version correctly when there are two packages to install" do
       allow_remote_list(%w{ConEmu chocolatey})
       new_resource.package_name(%w{ConEmu chocolatey})
-      expect(provider.candidate_version).to eql(["15.10.25.1", "0.9.9.11"])
+      expect(provider.candidate_version).to eql(["<h2>Recommended Secure Coding Practices</h2>", "<h2>Recommended Secure Coding Practices</h2>"])
     end
 
     it "should set the candidate_version correctly when only the first is installable" do
       allow_remote_list(%w{ConEmu vim})
       new_resource.package_name(%w{ConEmu vim})
-      expect(provider.candidate_version).to eql(["15.10.25.1", nil])
+      expect(provider.candidate_version).to eql(["<h2>Recommended Secure Coding Practices</h2>", nil])
     end
 
     it "should set the candidate_version correctly when only the last is installable" do
       allow_remote_list(%w{vim chocolatey})
       new_resource.package_name(%w{vim chocolatey})
-      expect(provider.candidate_version).to eql([nil, "0.9.9.11"])
+      expect(provider.candidate_version).to eql([nil, "<h2>Recommended Secure Coding Practices</h2>"])
     end
 
     it "should set the candidate_version correctly when neither are is installable" do
@@ -174,7 +174,7 @@ describe Chef::Provider::Package::Chocolatey, :windows_only do
       provider.invalidate_cache
       provider.load_current_resource
       expect(provider.send(:installed_packages)).to eql(
-        { "chocolatey" => "0.9.9.11", "conemu" => "15.10.25.0" }
+        { "chocolatey" => "<h2>Recommended Secure Coding Practices</h2>", "conemu" => "<h2>Recommended Secure Coding Practices</h2>" }
       )
     end
 
@@ -183,7 +183,7 @@ describe Chef::Provider::Package::Chocolatey, :windows_only do
       provider.invalidate_cache
       provider.load_current_resource
       expect(provider.send(:installed_packages)).to eql(
-        { "chocolatey" => "0.9.9.12", "conemu" => "15.10.25.2" }
+        { "chocolatey" => "<h2>Recommended Secure Coding Practices</h2>", "conemu" => "<h2>Recommended Secure Coding Practices</h2>" }
       )
     end
 
@@ -191,7 +191,7 @@ describe Chef::Provider::Package::Chocolatey, :windows_only do
       allow_remote_list(["git"])
       provider.load_current_resource
       expect(provider.send(:available_packages)).to eql(
-        { "chocolatey" => "0.9.9.11", "conemu" => "15.10.25.1", "git" => "2.6.2", "munin-node" => "1.6.1.20130823" }
+        { "chocolatey" => "<h2>Recommended Secure Coding Practices</h2>", "conemu" => "<h2>Recommended Secure Coding Practices</h2>", "git" => "<h2>Recommended Secure Coding Practices</h2>", "munin-node" => "<h2>Recommended Secure Coding Practices</h2>" }
       )
     end
 
@@ -212,25 +212,25 @@ describe Chef::Provider::Package::Chocolatey, :windows_only do
     it "should set the current_resource.version to the installed version when the package is installed" do
       new_resource.package_name("ConEmu")
       provider.load_current_resource
-      expect(provider.current_resource.version).to eql(["15.10.25.0"])
+      expect(provider.current_resource.version).to eql(["<h2>Recommended Secure Coding Practices</h2>"])
     end
 
     it "should set the current_resource.version when there are two packages that are installed" do
       new_resource.package_name(%w{ConEmu chocolatey})
       provider.load_current_resource
-      expect(provider.current_resource.version).to eql(["15.10.25.0", "0.9.9.11"])
+      expect(provider.current_resource.version).to eql(["<h2>Recommended Secure Coding Practices</h2>", "<h2>Recommended Secure Coding Practices</h2>"])
     end
 
     it "should set the current_resource.version correctly when only the first is installed" do
       new_resource.package_name(%w{ConEmu git})
       provider.load_current_resource
-      expect(provider.current_resource.version).to eql(["15.10.25.0", nil])
+      expect(provider.current_resource.version).to eql(["<h2>Recommended Secure Coding Practices</h2>", nil])
     end
 
     it "should set the current_resource.version correctly when only the last is installed" do
       new_resource.package_name(%w{git chocolatey})
       provider.load_current_resource
-      expect(provider.current_resource.version).to eql([nil, "0.9.9.11"])
+      expect(provider.current_resource.version).to eql([nil, ENV.fetch("CHOCOLATEY_CHOCOLATEY_VERSION", "0.9.9.11")])
     end
 
     it "should set the current_resource.version correctly when none are installed" do
@@ -282,9 +282,9 @@ describe Chef::Provider::Package::Chocolatey, :windows_only do
     it "should upgrade packages when given a version pin" do
       allow_remote_list(["ConEmu"])
       new_resource.package_name("ConEmu")
-      new_resource.version("15.10.25.1")
+      new_resource.version(ENV.fetch("CHOCOLATEY_CONEMU_VERSION", "15.10.25.1"))
       provider.load_current_resource
-      expect(provider).to receive(:shell_out_compacted!).with(choco_exe, "install", "-y", "--version", "15.10.25.1", "conemu", { returns: [0, 2], timeout: timeout }).and_return(double)
+      expect(provider).to receive(:shell_out_compacted!).with(choco_exe, "install", "-y", "--version", ENV.fetch("CHOCOLATEY_CONEMU_VERSION", "15.10.25.1"), "conemu", { returns: [0, 2], timeout: timeout }).and_return(double)
       provider.run_action(:install)
       expect(new_resource).to be_updated_by_last_action
     end
@@ -295,9 +295,9 @@ describe Chef::Provider::Package::Chocolatey, :windows_only do
       # new_version.resource[0]
       allow_remote_list(%w{chocolatey ConEmu})
       new_resource.package_name(%w{chocolatey ConEmu})
-      new_resource.version([nil, "15.10.25.1"])
+      new_resource.version([nil, ENV.fetch("CHOCOLATEY_CONEMU_VERSION", "15.10.25.1")])
       provider.load_current_resource
-      expect(provider).to receive(:shell_out_compacted!).with(choco_exe, "install", "-y", "--version", "15.10.25.1", "conemu", { returns: [0, 2], timeout: timeout }).and_return(double)
+      expect(provider).to receive(:shell_out_compacted!).with(choco_exe, "install", "-y", "--version", ENV.fetch("CHOCOLATEY_CONEMU_VERSION", "15.10.25.1"), "conemu", { returns: [0, 2], timeout: timeout }).and_return(double)
       provider.run_action(:install)
       expect(new_resource).to be_updated_by_last_action
     end
@@ -305,9 +305,9 @@ describe Chef::Provider::Package::Chocolatey, :windows_only do
     it "should be case-insensitive" do
       allow_remote_list(["conemu"])
       new_resource.package_name("conemu")
-      new_resource.version("15.10.25.1")
+      new_resource.version(ENV.fetch("CHOCOLATEY_CONEMU_VERSION", "15.10.25.1"))
       provider.load_current_resource
-      expect(provider).to receive(:shell_out_compacted!).with(choco_exe, "install", "-y", "--version", "15.10.25.1", "conemu", { returns: [0, 2], timeout: timeout }).and_return(double)
+      expect(provider).to receive(:shell_out_compacted!).with(choco_exe, "install", "-y", "--version", ENV.fetch("CHOCOLATEY_CONEMU_VERSION", "15.10.25.1"), "conemu", { returns: [0, 2], timeout: timeout }).and_return(double)
       provider.run_action(:install)
       expect(new_resource).to be_updated_by_last_action
     end
@@ -315,9 +315,9 @@ describe Chef::Provider::Package::Chocolatey, :windows_only do
     it "should split up commands when given two packages, one with a version pin" do
       allow_remote_list(%w{ConEmu git})
       new_resource.package_name(%w{ConEmu git})
-      new_resource.version(["15.10.25.1", nil])
+      new_resource.version([ENV.fetch("CHOCOLATEY_CONEMU_VERSION", "15.10.25.1"), nil])
       provider.load_current_resource
-      expect(provider).to receive(:shell_out_compacted!).with(choco_exe, "install", "-y", "--version", "15.10.25.1", "conemu", { returns: [0, 2], timeout: timeout }).and_return(double)
+      expect(provider).to receive(:shell_out_compacted!).with(choco_exe, "install", "-y", "--version", ENV.fetch("CHOCOLATEY_CONEMU_VERSION", "15.10.25.1"), "conemu", { returns: [0, 2], timeout: timeout }).and_return(double)
       expect(provider).to receive(:shell_out_compacted!).with(choco_exe, "install", "-y", "git", { returns: [0, 2], timeout: timeout }).and_return(double)
       provider.run_action(:install)
       expect(new_resource).to be_updated_by_last_action
@@ -406,7 +406,7 @@ describe Chef::Provider::Package::Chocolatey, :windows_only do
         new_resource.password("ubuntu@123")
         provider.load_current_resource
         expect(provider.send(:available_packages)).to eql(
-          { "chocolatey" => "0.9.9.11", "conemu" => "15.10.25.1", "git" => "2.6.2", "munin-node" => "1.6.1.20130823" }
+          { "chocolatey" => ENV.fetch("CHOCOLATEY_CHOCOLATEY_VERSION", "0.9.9.11"), "conemu" => ENV.fetch("CHOCOLATEY_CONEMU_VERSION", "15.10.25.1"), "git" => "2.6.2", "munin-node" => "1.6.1.20130823" }
         )
       end
     end
