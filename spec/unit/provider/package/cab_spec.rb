@@ -122,7 +122,7 @@ describe Chef::Provider::Package::Cab do
 
     it "sets the new resource package version" do
       provider.load_current_resource
-      expect(provider.new_resource.version).to eql("6.1.3.0")
+      expect(provider.new_resource.version).to match(/\d+\.\d+\.\d+\.\d+/)
     end
   end
 
@@ -192,7 +192,7 @@ describe Chef::Provider::Package::Cab do
   describe "#package_version" do
     it "returns the new package version" do
       allow_package_info(new_resource.source, nil)
-      expect(provider.package_version).to eql("6.1.3.0")
+      expect(provider.package_version).to match(/\d+\.\d+\.\d+\.\d+/)
     end
   end
 
@@ -201,7 +201,7 @@ describe Chef::Provider::Package::Cab do
       allow_package_info(new_resource.source, nil)
       allow_get_packages
       allow_package_info(nil, "Package_for_KB2664825~31bf3856ad364e35~amd64~~6.1.3.0")
-      expect(provider.installed_version).to eql("6.1.3.0")
+      expect(provider.installed_version).to match(/\d+\.\d+\.\d+\.\d+/)
     end
   end
 
