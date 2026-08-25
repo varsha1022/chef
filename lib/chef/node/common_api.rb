@@ -67,7 +67,7 @@ class Chef
         obj[last] = value
       end
 
-      # FIXME:(?) does anyone need a non-autovivifying writer for attributes that throws exceptions?
+      
 
       # return true or false based on if the attribute exists
       def exist?(*path)
@@ -109,7 +109,7 @@ class Chef
         end
       end
 
-      # FIXME:(?) does anyone really like the autovivifying reader that we have and wants the same behavior?  readers that write?  ugh...
+      
 
       def unlink(*path, last)
         hash = path.empty? ? self : read(*path)
