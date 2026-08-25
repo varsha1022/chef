@@ -33,7 +33,7 @@ RSpec.describe ChefUtils::DSL::Introspection do
   let(:test_instance) { IntrospectionTestClass.new(node) }
 
   context "#effortless?" do
-    # FIXME: use a real VividMash for these tests instead of stubbing
+    
     it "is false by default" do
       expect(node).to receive(:read).with("chef_packages", "chef", "chef_effortless").and_return(nil)
       expect(ChefUtils.effortless?(node)).to be false
@@ -45,7 +45,7 @@ RSpec.describe ChefUtils::DSL::Introspection do
   end
 
   context "#docker?" do
-    # FIXME: use a real VividMash for these tests instead of stubbing
+    
     it "is false by default" do
       expect(node).to receive(:read).with("virtualization", "systems", "docker").and_return(nil)
       expect(ChefUtils.docker?(node)).to be false
@@ -61,7 +61,7 @@ RSpec.describe ChefUtils::DSL::Introspection do
   end
 
   context "#systemd?" do
-    # FIXME: somehow test the train helpers
+    
     it "returns false if /proc/1/comm does not exist" do
       expect(File).to receive(:exist?).with("/proc/1/comm").and_return(false)
       expect(ChefUtils.systemd?(node)).to be false
@@ -129,7 +129,7 @@ RSpec.describe ChefUtils::DSL::Introspection do
   end
 
   context "#has_systemd_service_unit?" do
-    # FIXME: test through train helpers
+    
 
     before do
       %w{ /etc /usr/lib /lib /run }.each do |base|
@@ -160,7 +160,7 @@ RSpec.describe ChefUtils::DSL::Introspection do
   end
 
   context "#has_systemd_unit?" do
-    # FIXME: test through train helpers
+    
 
     before do
       %w{ /etc /usr/lib /lib /run }.each do |base|
