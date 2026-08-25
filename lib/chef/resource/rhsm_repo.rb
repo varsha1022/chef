@@ -66,7 +66,7 @@ class Chef
 
       action_class do
         def repo_enabled?(repo)
-          # FIXME: Add `env` support
+          
           cmd = shell_out("subscription-manager repos --list-enabled", env: { LANG: "en_US" })
           repo == "*" || !cmd.stdout.match(/Repo ID:\s+#{repo}$/).nil?
         end
