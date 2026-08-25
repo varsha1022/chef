@@ -144,6 +144,8 @@ class Chef
                   truncated[:skipped] += 1
                 when "passed"
                   truncated[:passed] += 1
+                else
+                  nil
                 end
               end
               # Truncate the results array now
