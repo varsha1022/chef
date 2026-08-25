@@ -77,7 +77,8 @@ class Chef
       #
       # we don't do coercions here because its all a bit too complicated
       #
-      # FIXME? the array form of installing paths most likely does not work?
+      # Note: The array form of installing paths is not supported. Use a single source
+      # path per resource or multiple gem_package resources to install multiple gems.
       #
       property :source, [ String, Array ],
         description: "Optional. The URL, or list of URLs, at which the gem package is located. This list is added to the source configured in `Chef::Config[:rubygems_url]` (see also include_default_source) to construct the complete list of rubygems sources. Users in an 'airgapped' environment should set Chef::Config[:rubygems_url] to their local RubyGems mirror."
