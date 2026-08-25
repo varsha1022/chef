@@ -31,7 +31,7 @@ class Chef
     attr_reader :resource
     attr_reader :new_resource
 
-    # FIXME (ruby-2.1 syntax): most of these are mandatory
+    # NOTE: Using keyword arguments for clarity; parameters may be nil for backward compatibility
     def initialize(type: nil, name: nil, created_at: nil, params: nil, run_context: nil, cookbook_name: nil, recipe_name: nil, enclosing_provider: nil, new_resource: nil)
       @type               = type
       @name               = name
