@@ -14,7 +14,9 @@
 # in this file and also tag that image as "latest" on Docker Hub. Additionally major and minor tags will be
 # applied so 15.0.260 would be tagged as "latest", "stable", "15" and "15.0", as well as "15.0.260".
 
-FROM busybox
+FROM busybox:1.36.1
+USER nobody
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD echo ok || exit 1
 LABEL maintainer="Progress Chef <docker@chef.io>"
 
 #TODO: Change back to stable when 19.x is GA
