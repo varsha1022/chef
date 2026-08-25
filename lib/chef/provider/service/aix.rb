@@ -81,7 +81,7 @@ class Chef
         end
 
         def define_resource_requirements
-          # FIXME? need reload from service.rb
+          super
           shared_resource_requirements
         end
 
