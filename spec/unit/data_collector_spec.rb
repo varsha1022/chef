@@ -20,7 +20,7 @@ require "chef/data_collector"
 require "socket"
 
 #
-# FIXME FIXME FIXME:  What we need to do here is have the ability to construct a real resource collection
+# TODO: tests currently simulate resource collections; add helper to construct real resource collections for integration-like testing
 # with some test resources that will correctly be up-to-date/updated/skipped/failed/unprocessed and really
 # converge a client with them (sort of chefspec-like construction of a Chef::Client but with the actions
 # actually running -- another testing requirement similar to the integration testing framework in cheffish as well)
@@ -658,7 +658,7 @@ describe Chef::DataCollector do
         let(:updated_resource_count) { 0 }
         let(:resource_record) do
           rec = resource_record_for(new_resource, nil, nil, :create, "skipped", "1234")
-          rec["conditional"] = "not_if { #code block }" # FIXME: "#code block" is poor, is there some way to fix this?
+          rec["conditional"] = "not_if { true }"
           [ rec ]
         end
         let(:status) { "success" }
