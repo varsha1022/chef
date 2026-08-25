@@ -406,6 +406,8 @@ class Chef
             opts << "--shutdown-timeout #{new_resource.shutdown_timeout}" if new_resource.shutdown_timeout
           when :unload, :stop
             opts << "--shutdown-timeout #{new_resource.shutdown_timeout}" if new_resource.shutdown_timeout
+          else
+            # no-op for other actions
           end
 
           opts << "--remote-sup #{new_resource.remote_sup}" if new_resource.remote_sup
