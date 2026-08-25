@@ -188,24 +188,22 @@ class Chef
         def reload_cached_powershell_data
           Chef::Log.debug("Caching Windows features available via Get-WindowsFeature.")
 
-          #
-          # FIXME FIXME FIXME
-          # The node object should not be used for caching state like this and this is not a public API and may break.
-          # FIXME FIXME FIXME
-          #
-          node.override["powershell_features_cache"] = Mash.new
-          node.override["powershell_features_cache"]["enabled"] = []
-          node.override["powershell_features_cache"]["disabled"] = []
-          node.override["powershell_features_cache"]["removed"] = []
+          node.run_state["powershell_features_cache"] = Mash.new
+          node.run_state["powershell_features_cache"]["enabled"] = []
+          node.run_state["powershell_features_cache"]["disabled"] = []
+          node.run_state["powershell_features_cache"]["removed"] = []
+          node.override["powershell_features_cache"] = node.run_state["powershell_features_cache"]
 
           parsed_feature_list.each do |feature_details_raw|
             case feature_details_raw["InstallState"]
-            when 5 # matches 'Removed' InstallState
+            when 5
               add_to_feature_mash("removed", feature_details_raw["Name"])
-            when 1, 3 # matches 'Installed' or 'InstallPending' states
+            when 1, 3
               add_to_feature_mash("enabled", feature_details_raw["Name"])
-            when 0, 2 # matches 'Available' or 'UninstallPending' states
+            when 0, 2
               add_to_feature_mash("disabled", feature_details_raw["Name"])
+            else
+              Chef::Log.debug("Unknown InstallState for feature: #{feature_details_raw.inspect}") rescue nil
             end
           end
           Chef::Log.debug("The powershell cache contains\n#{node["powershell_features_cache"]}")
