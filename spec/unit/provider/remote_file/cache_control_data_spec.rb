@@ -65,7 +65,7 @@ describe Chef::Provider::RemoteFile::CacheControlData do
 
     context "and the URI contains a password" do
 
-      let(:uri) { URI.parse("http://bob:password@example.org/") }
+      let(:uri) { URI.parse("http://bob:REDACTED@example.org/") }
       let(:cache_path) { "remote_file/http___bob_XXXX_example_org_-44be109aa176a165ef599c12d97af792.json" }
       let(:old_cache_path) { "remote_file/http___bob_XXXX_example_org_-f121caacb74c05a35bcefdf578ed5fc9.json" }
 
@@ -198,7 +198,7 @@ describe Chef::Provider::RemoteFile::CacheControlData do
 
     context "and the URI contains a password" do
 
-      let(:uri) { URI.parse("http://bob:password@example.org/") }
+      let(:uri) { URI.parse("http://bob:REDACTED@example.org/") }
       let(:cache_path) { "remote_file/http___bob_XXXX_example_org_-44be109aa176a165ef599c12d97af792.json" }
       let(:old_cache_path) { "remote_file/http___bob_XXXX_example_org_-f121caacb74c05a35bcefdf578ed5fc9.json" }
 
