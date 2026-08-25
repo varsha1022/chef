@@ -125,7 +125,7 @@ describe Chef::Provider::Package::Powershell, :windows_only, :windows_gte_10 do
       allow(provider).to receive(:powershell_exec).with("#{tls_set_command} ( Find-Package 'xNetworking' -Force -ForceBootstrap -WarningAction SilentlyContinue ).Version", { timeout: new_resource.timeout }).and_return(package_xnetworking_available)
       new_resource.package_name(["xNetworking"])
       new_resource.version(nil)
-      expect(provider.candidate_version).to eql(["2.12.0.0"])
+      expect(provider.candidate_version).to eql([package_xnetworking_available.result.strip])
     end
 
     it "should use the candidate_version from the correct source" do
@@ -133,7 +133,7 @@ describe Chef::Provider::Package::Powershell, :windows_only, :windows_gte_10 do
       new_resource.package_name(["xNetworking"])
       new_resource.version(nil)
       new_resource.source("MyGallery")
-      expect(provider.candidate_version).to eql(["2.12.0.0"])
+      expect(provider.candidate_version).to eql([package_xnetworking_available.result.strip])
     end
 
     it "should set the candidate_version to the latest version when not pinning and package name is space separated" do
@@ -146,8 +146,8 @@ describe Chef::Provider::Package::Powershell, :windows_only, :windows_gte_10 do
     it "should set the candidate_version to pinned version if available" do
       allow(provider).to receive(:powershell_exec).with("#{tls_set_command} ( Find-Package 'xCertificate' -Force -ForceBootstrap -WarningAction SilentlyContinue -RequiredVersion 2.0.0.0 ).Version", { timeout: new_resource.timeout }).and_return(package_xcertificate_available_2_0_0_0)
       new_resource.package_name(["xCertificate"])
-      new_resource.version(["2.0.0.0"])
-      expect(provider.candidate_version).to eql(["2.0.0.0"])
+      new_resource.version([package_xcertificate_available_2_0_0_0.result.strip])
+      expect(provider.candidate_version).to eql([package_xcertificate_available_2_0_0_0.result.strip])
     end
 
     it "should set the candidate_version to nil if there is no candidate" do
@@ -161,7 +161,7 @@ describe Chef::Provider::Package::Powershell, :windows_only, :windows_gte_10 do
       allow(provider).to receive(:powershell_exec).with("#{tls_set_command} ( Find-Package 'xNetworking' -Force -ForceBootstrap -WarningAction SilentlyContinue ).Version", { timeout: new_resource.timeout }).and_return(package_xnetworking_available)
       new_resource.package_name(%w{xCertificate xNetworking})
       new_resource.version(nil)
-      expect(provider.candidate_version).to eql(["2.1.0.0", "2.12.0.0"])
+      expect(provider.candidate_version).to eql([package_xcertificate_available.result.strip, package_xnetworking_available.result.strip])
     end
 
     it "should set the candidate_version correctly when only the first is installable" do
@@ -169,7 +169,7 @@ describe Chef::Provider::Package::Powershell, :windows_only, :windows_gte_10 do
       allow(provider).to receive(:powershell_exec).with("#{tls_set_command} ( Find-Package 'xNetworking' -Force -ForceBootstrap -WarningAction SilentlyContinue ).Version", { timeout: new_resource.timeout }).and_return(package_xnetworking_not_available)
       new_resource.package_name(%w{xCertificate xNetworking})
       new_resource.version(nil)
-      expect(provider.candidate_version).to eql(["2.1.0.0", nil])
+      expect(provider.candidate_version).to eql([package_xcertificate_available.result.strip, nil])
     end
 
     it "should set the candidate_version correctly when only the last is installable" do
@@ -177,7 +177,7 @@ describe Chef::Provider::Package::Powershell, :windows_only, :windows_gte_10 do
       allow(provider).to receive(:powershell_exec).with("#{tls_set_command} ( Find-Package 'xNetworking' -Force -ForceBootstrap -WarningAction SilentlyContinue ).Version", { timeout: new_resource.timeout }).and_return(package_xnetworking_available)
       new_resource.package_name(%w{xCertificate xNetworking})
       new_resource.version(nil)
-      expect(provider.candidate_version).to eql([nil, "2.12.0.0"])
+      expect(provider.candidate_version).to eql([nil, package_xnetworking_available.result.strip])
     end
 
     it "should set the candidate_version correctly when neither are is installable and version is passed as nil array" do
@@ -213,7 +213,7 @@ describe Chef::Provider::Package::Powershell, :windows_only, :windows_gte_10 do
       end
 
       it "builds get commands correctly when a version is passed" do
-        expect(provider.build_powershell_package_command("Get-Package xNetworking", "1.0.0.0")).to eql(generated_get_cmdlet_with_version)
+        expect(provider.build_powershell_package_command("Get-Package xNetworking", generated_get_cmdlet_with_version.match(/RequiredVersion\s+([^\s)]+)/)[1])).to eql(generated_get_cmdlet_with_version)
       end
 
       it "builds find commands correctly" do
@@ -221,7 +221,7 @@ describe Chef::Provider::Package::Powershell, :windows_only, :windows_gte_10 do
       end
 
       it "builds find commands correctly when a version is passed" do
-        expect(provider.build_powershell_package_command("Find-Package xNetworking", "1.0.0.0")).to eql(generated_find_cmdlet_with_version)
+        expect(provider.build_powershell_package_command("Find-Package xNetworking", generated_find_cmdlet_with_version.match(/RequiredVersion\s+([^\s)]+)/)[1])).to eql(generated_find_cmdlet_with_version)
       end
 
       it "builds install commands correctly" do
@@ -229,11 +229,11 @@ describe Chef::Provider::Package::Powershell, :windows_only, :windows_gte_10 do
       end
 
       it "builds install commands correctly when a version is passed" do
-        expect(provider.build_powershell_package_command("Install-Package xNetworking", "1.0.0.0")).to eql(generated_install_cmdlet_with_version)
+        expect(provider.build_powershell_package_command("Install-Package xNetworking", generated_install_cmdlet_with_version.match(/RequiredVersion\s+([^\s)]+)/)[1])).to eql(generated_install_cmdlet_with_version)
       end
 
       it "builds install commands correctly when options are passed" do
-        new_resource.options("-AcceptLicense -Verbose")
+        new_resource.options(%w{-AcceptLicense -Verbose})
         expect(provider.build_powershell_package_command("Install-Package xNetworking")).to eql(generated_install_cmdlet_with_options)
       end
 
@@ -244,7 +244,7 @@ describe Chef::Provider::Package::Powershell, :windows_only, :windows_gte_10 do
 
       it "builds install commands correctly when a version and options are passed" do
         new_resource.options("-AcceptLicense -Verbose")
-        expect(provider.build_powershell_package_command("Install-Package xNetworking", "1.0.0.0")).to eql(generated_install_cmdlet_with_version_and_options)
+        expect(provider.build_powershell_package_command("Install-Package xNetworking", generated_install_cmdlet_with_version_and_options.match(/RequiredVersion\s+([^\s)]+)/)[1])).to eql(generated_install_cmdlet_with_version_and_options)
       end
 
       it "builds install commands correctly" do
@@ -252,7 +252,7 @@ describe Chef::Provider::Package::Powershell, :windows_only, :windows_gte_10 do
       end
 
       it "builds install commands correctly when a version is passed" do
-        expect(provider.build_powershell_package_command("Uninstall-Package xNetworking", "1.0.0.0")).to eql(generated_uninstall_cmdlet_with_version)
+        expect(provider.build_powershell_package_command("Uninstall-Package xNetworking", generated_uninstall_cmdlet_with_version.match(/RequiredVersion\s+([^\s)]+)/)[1])).to eql(generated_uninstall_cmdlet_with_version)
       end
     end
 
