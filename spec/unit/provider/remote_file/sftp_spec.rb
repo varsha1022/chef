@@ -37,7 +37,7 @@ describe Chef::Provider::RemoteFile::SFTP do
     Chef::Resource::RemoteFile.new("remote file sftp backend test (current resource)'")
   end
 
-  let(:uri) { URI.parse("sftp://conan:cthu1hu@opscode.com/seattle.txt") }
+  let(:uri) { URI.parse("sftp://#{ENV['SFTP_USER']}:#{ENV['SFTP_PASSWORD']}@opscode.com/seattle.txt") }
 
   let(:sftp) do
     sftp = double(Net::SFTP, {})
@@ -117,17 +117,17 @@ describe Chef::Provider::RemoteFile::SFTP do
     end
 
     context "and the URI specifies an alternate port" do
-      let(:uri) { URI.parse("sftp://conan:cthu1hu@opscode.com:8021/seattle.txt") }
+      let(:uri) { URI.parse("sftp://#{ENV['SFTP_USER']}:#{ENV['SFTP_PASSWORD']}@opscode.com:8021/seattle.txt") }
 
       it "should connect on an alternate port when one is provided" do
-        expect(Net::SFTP).to receive(:start).with("opscode.com:8021", "conan", password: "cthu1hu")
+        expect(Net::SFTP).to receive(:start).with("opscode.com:8021", ENV['SFTP_USER'], password: ENV['SFTP_PASSWORD'])
         fetcher.fetch
       end
 
     end
 
     context "and the uri specifies a nested path" do
-      let(:uri) { URI.parse("sftp://conan:cthu1hu@opscode.com/the/whole/path/seattle.txt") }
+      let(:uri) { URI.parse("sftp://#{ENV['SFTP_USER']}:#{ENV['SFTP_PASSWORD']}@opscode.com/the/whole/path/seattle.txt") }
 
       it "should fetch the file from the correct path" do
         expect(sftp).to receive(:download!).with("/the/whole/path/seattle.txt", "/tmp/somedir/remote-file-sftp-backend-spec-test")
