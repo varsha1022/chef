@@ -73,6 +73,7 @@ class Chef
             case line
             when /^#{new_resource.package_name}/
               name, version = line.split(/[; ]/)[0].split(/-([^-]+)$/)
+            else
             end
           end
           @candidate_version = version
