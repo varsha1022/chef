@@ -60,7 +60,8 @@ module Shell
 
     alias :load :show
 
-    # FIXME: yard with @yield
+    # @yield [Object] Called for each found object. If the block returns a truthy
+    #   value for an object, that object will be saved.
     def transform(what_to_transform)
       if what_to_transform == :all
         objects_to_transform = list_objects
