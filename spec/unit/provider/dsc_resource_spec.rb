@@ -156,8 +156,8 @@ describe Chef::Provider::DscResource do
       context "multiple resource are found" do
         let(:resource_records) do
           [
-          { "Module" => { "Name" => "ModuleName1", "Version" => "1.0.0.0" } },
-          { "Module" => { "Name" => "ModuleName1", "Version" => "2.0.0.0" } },
+          { "Module" => { "Name" => "ModuleName1", "Version" => "1.0.0" } },
+          { "Module" => { "Name" => "ModuleName1", "Version" => "2.0.0" } },
         ]
         end
 
@@ -242,7 +242,7 @@ describe Chef::Provider::DscResource do
     context "module_name is not given but module_version is given" do
       before do
         provider.instance_variable_set(:@module_name, nil)
-        provider.instance_variable_set(:@module_version, "1.4.0.1")
+        provider.instance_variable_set(:@module_version, "1.4.0")
       end
 
       it "returns false" do
