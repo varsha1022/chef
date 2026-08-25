@@ -108,6 +108,8 @@ class Chef
               "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"
             when :wise
               "/s"
+            else
+              ""
             end
           end
         end
