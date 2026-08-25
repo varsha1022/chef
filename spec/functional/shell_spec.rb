@@ -80,7 +80,7 @@ describe Shell do
       # so hide the require here
       require "pty"
 
-      # FIXME this is temporary... Solaris envs have TERM set to unknown
+      # Ensure TERM is set to a sane value; some Solaris/build environments set it to empty or "unknown"
       # and the value isn't propagating from the build environment TERM
       # variable
       ENV["TERM"] = "vt100" if ["", "unknown"].include?(ENV["TERM"].to_s)
