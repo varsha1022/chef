@@ -168,11 +168,9 @@ class Chef
           raise "The Windows feature#{"s" if unavailable.count > 1} #{unavailable.join(",")} #{unavailable.count > 1 ? "are" : "is"} not available on this version of Windows. Run 'dism /online /Get-Features' to see the list of available feature names." unless unavailable.empty?
         end
 
-        #
-        # FIXME FIXME FIXME
-        # The node object should not be used for caching state like this and this is not a public API and may break.
-        # FIXME FIXME FIXME
-        #
+        # Use the ephemeral node.run_state to cache dism feature state so it is not
+        # persisted to the node's attributes. Mirror the cache back to
+        # node.override for backwards compatibility with existing readers.
 
         # run dism.exe to get a list of all available features and their state
         # and save that to the node at node.override level.
@@ -182,10 +180,14 @@ class Chef
         # @return [void]
         def reload_cached_dism_data
           logger.trace("Caching Windows features available via dism.exe.")
-          node.override["dism_features_cache"] = Mash.new
-          node.override["dism_features_cache"]["enabled"] = []
-          node.override["dism_features_cache"]["disabled"] = []
-          node.override["dism_features_cache"]["removed"] = []
+          node.run_state["dism_features_cache"] = Mash.new
+          node.run_state["dism_features_cache"]["enabled"] = []
+          node.run_state["dism_features_cache"]["disabled"] = []
+          node.run_state["dism_features_cache"]["removed"] = []
+
+          # keep the existing node attribute key populated for callers that still
+          # read node["dism_features_cache"] elsewhere in the run
+          node.override["dism_features_cache"] = node.run_state["dism_features_cache"]
 
           # Grab raw feature information from dism command line
           raw_list_of_features = shell_out("dism.exe /Get-Features /Online /Format:Table /English").stdout
@@ -200,6 +202,9 @@ class Chef
               add_to_feature_mash("enabled", feature_details_raw)
             when /Disable/ # matches 'Disabled' and 'Disable Pending' aka after reboot
               add_to_feature_mash("disabled", feature_details_raw)
+            else
+              # ignore lines that do not match expected feature output
+              next
             end
           end
           logger.trace("The cache contains\n#{node["dism_features_cache"]}")
