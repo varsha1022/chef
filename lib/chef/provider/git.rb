@@ -263,6 +263,8 @@ class Chef
             end
           when 1
             git("remote", "add", remote_name, remote_url, cwd: cwd)
+          else
+            logger.debug "#{new_resource} remote query returned unexpected status #{remote_status.exitstatus}"
           end
         end
       end
