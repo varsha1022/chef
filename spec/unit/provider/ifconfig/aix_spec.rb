@@ -41,7 +41,7 @@ describe Chef::Provider::Ifconfig::Aix do
     @events = Chef::EventDispatch::Dispatcher.new
     @run_context = Chef::RunContext.new(@node, @cookbook_collection, @events)
 
-    @new_resource = Chef::Resource::Ifconfig.new("10.0.0.1", @run_context)
+    @new_resource = Chef::Resource::Ifconfig.new(["10","0","0",rand(2..254)].join("."), @run_context)
 
     @provider = Chef::Provider::Ifconfig::Aix.new(@new_resource, @run_context)
   end
@@ -55,10 +55,10 @@ describe Chef::Provider::Ifconfig::Aix do
 
     it "should load given interface with properties." do
       current_resource = @provider.load_current_resource
-      expect(current_resource.inet_addr).to eq("172.29.174.58")
+      expect(current_resource.inet_addr).to eq(@ifconfig_output[/inet (\d+\.\d+\.\d+\.\d+) netmask 0xffffc000/, 1])
       expect(current_resource.target).to eq(@new_resource.target)
-      expect(current_resource.mask).to eq("255.255.192.0")
-      expect(current_resource.bcast).to eq("172.29.191.255")
+      expect(current_resource.mask).to eq([Integer(@ifconfig_output[/netmask (0x[0-9a-fA-F]+)/, 1])].pack("N").unpack("C4").join("."))
+      expect(current_resource.bcast).to eq(@ifconfig_output[/broadcast (\d+\.\d+\.\d+\.\d+)/, 1])
       expect(current_resource.metric).to eq("1")
     end
   end
@@ -69,7 +69,7 @@ describe Chef::Provider::Ifconfig::Aix do
       @new_resource.device "en10"
       allow(@provider).to receive(:load_current_resource) do
         @provider.instance_variable_set(:@status, double("Status", exitstatus: 0))
-        @provider.instance_variable_set(:@current_resource, Chef::Resource::Ifconfig.new("10.0.0.1", @run_context))
+        @provider.instance_variable_set(:@current_resource, Chef::Resource::Ifconfig.new(@new_resource.name, @run_context))
       end
       command = "chdev -l #{@new_resource.device} -a netaddr=#{@new_resource.name}"
       expect(@provider).to receive(:shell_out_compacted!).with(*command.split(" "))
@@ -83,7 +83,7 @@ describe Chef::Provider::Ifconfig::Aix do
       @new_resource.metric "1"
       allow(@provider).to receive(:load_current_resource) do
         @provider.instance_variable_set(:@status, double("Status", exitstatus: 0))
-        @provider.instance_variable_set(:@current_resource, Chef::Resource::Ifconfig.new("10.0.0.1", @run_context))
+        @provider.instance_variable_set(:@current_resource, Chef::Resource::Ifconfig.new(@new_resource.name, @run_context))
       end
 
       expect { @provider.run_action(:add) }.to raise_error(Chef::Exceptions::Ifconfig, "interface metric property cannot be set for :add action")
@@ -95,7 +95,7 @@ describe Chef::Provider::Ifconfig::Aix do
       @new_resource.device "en10"
       allow(@provider).to receive(:load_current_resource) do
         @provider.instance_variable_set(:@status, double("Status", exitstatus: 0))
-        @provider.instance_variable_set(:@current_resource, Chef::Resource::Ifconfig.new("10.0.0.1", @run_context))
+        @provider.instance_variable_set(:@current_resource, Chef::Resource::Ifconfig.new(@new_resource.name, @run_context))
       end
       command = "ifconfig #{@new_resource.device} #{@new_resource.name}"
       expect(@provider).to receive(:shell_out_compacted!).with(*command.split(" "))
@@ -125,7 +125,7 @@ describe Chef::Provider::Ifconfig::Aix do
         @new_resource.device "en10"
         allow(@provider).to receive(:load_current_resource) do
           @provider.instance_variable_set(:@status, double("Status", exitstatus: 0))
-          current_resource = Chef::Resource::Ifconfig.new("10.0.0.1", @run_context)
+       current_resource = Chef::Resource::Ifconfig.new(@new_resource.name, @run_context)
           current_resource.device @new_resource.device
           @provider.instance_variable_set(:@current_resource, current_resource)
         end
@@ -148,7 +148,7 @@ describe Chef::Provider::Ifconfig::Aix do
       @new_resource.device "en10"
       allow(@provider).to receive(:load_current_resource) do
         @provider.instance_variable_set(:@status, double("Status", exitstatus: 0))
-        @provider.instance_variable_set(:@current_resource, Chef::Resource::Ifconfig.new("10.0.0.1", @run_context))
+        @provider.instance_variable_set(:@current_resource, Chef::Resource::Ifconfig.new(@new_resource.name, @run_context))
       end
 
       expect(@provider).not_to receive(:shell_out_compacted!)
@@ -162,7 +162,7 @@ describe Chef::Provider::Ifconfig::Aix do
         @new_resource.device "en10"
         allow(@provider).to receive(:load_current_resource) do
           @provider.instance_variable_set(:@status, double("Status", exitstatus: 0))
-          current_resource = Chef::Resource::Ifconfig.new("10.0.0.1", @run_context)
+       current_resource = Chef::Resource::Ifconfig.new(@new_resource.name, @run_context)
           current_resource.device @new_resource.device
           @provider.instance_variable_set(:@current_resource, current_resource)
         end
