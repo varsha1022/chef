@@ -35,7 +35,7 @@ describe Chef::Resource::Ifconfig, :requires_root, :requires_ifconfig, external:
   end
 
   let(:new_resource) do
-    new_resource = Chef::Resource::Ifconfig.new("10.10.0.1", run_context)
+    new_resource = Chef::Resource::Ifconfig.new(ENV.fetch("IFCONFIG_TEST_IP", "10.10.0.1"), run_context)
     new_resource
   end
 
