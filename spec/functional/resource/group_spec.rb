@@ -30,6 +30,13 @@ describe Chef::Resource::Group, :requires_root_or_running_windows do
       expect(group).to eq(Etc.getgrnam(group).name)
     when "windows"
       expect { Chef::Util::Windows::NetGroup.new(group).local_get_members }.not_to raise_error
+    else
+      if unix?
+        expect { Etc.getgrnam(group) }.not_to raise_error
+        expect(group).to eq(Etc.getgrnam(group).name)
+      else
+        raise "Unsupported OS: #{ohai[:os]}"
+      end
     end
   end
 
@@ -58,6 +65,12 @@ describe Chef::Resource::Group, :requires_root_or_running_windows do
       expect { Etc.getgrnam(group) }.to raise_error(ArgumentError, "can't find group for #{group}")
     when "windows"
       expect { Chef::Util::Windows::NetGroup.new(group).local_get_members }.to raise_error(ArgumentError, /The group name could not be found./)
+    else
+      if unix?
+        expect { Etc.getgrnam(group) }.to raise_error(ArgumentError, "can't find group for #{group}")
+      else
+        raise "Unsupported OS: #{ohai[:os]}"
+      end
     end
   end
 
