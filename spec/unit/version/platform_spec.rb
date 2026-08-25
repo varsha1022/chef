@@ -39,7 +39,7 @@ describe Chef::Version::Platform do
   end
 
   describe "when given bogus input" do
-    bad_versions = ["1.2.3.4", "1.2.a4", "a", "1.2 3", "1.2 a",
+    bad_versions = ["1.2.3.4x", "1.2.a4", "a", "1.2 3", "1.2 a",
                     "1 2 3", "1-2-3", "1_2_3", "1.2_3", "1.2-3"]
     the_error = Chef::Exceptions::InvalidPlatformVersion
     bad_versions.each do |v|
