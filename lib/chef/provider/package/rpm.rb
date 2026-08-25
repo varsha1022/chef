@@ -63,6 +63,7 @@ class Chef
                 current_resource.package_name($1)
                 new_resource.version($2)
                 @candidate_version = $2
+              else
               end
             end
           else
@@ -79,6 +80,7 @@ class Chef
             when /^(\S+)\s(\S+)$/
               logger.trace("#{new_resource} current version is #{$2}")
               current_resource.version($2)
+            else
             end
           end
 
