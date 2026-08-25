@@ -176,6 +176,8 @@ class Chef
               expand_run_list_items(role.run_list_for(@environment).run_list_items, role)
               apply_role_attributes(role)
             end
+          else
+            Chef::Log.warn("RunListExpansion: unknown entry type #{entry.type.inspect}; skipping")
           end
           expand_run_list_items(items, included_by)
         end
@@ -194,6 +196,8 @@ class Chef
               missing = @all_missing_roles[item.name]
               { type: :role, name: item.name, children: (missing || error || skipped) ? [] : convert_run_list_trace(item.to_s, seen_items),
                 missing: missing, error: error, skipped: skipped }
+            else
+              { type: item.type.to_s, name: item.respond_to?(:name) ? item.name : item.to_s, skipped: !!skipped }
           end
         end
       end
