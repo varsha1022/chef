@@ -93,6 +93,8 @@ class Chef
                 current_resource[:name] = op_value.strip if op_value
               when "ReturnValue"
                 current_resource[:context] = nil
+              else
+                Chef::Log.trace("Ignoring op_action #{op_action}: Read line #{line}")
               end
             end
             if current_resource[:name]
@@ -141,6 +143,8 @@ class Chef
                 if current_resource[:context] == :logging
                   current_resource[:logs].push(info)
                 end
+              else
+                Chef::Log.trace("Ignoring op_action #{op_action}: Read line #{line}")
               end
             end
 
