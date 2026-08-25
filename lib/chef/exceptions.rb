@@ -285,6 +285,8 @@ class Chef
           @expansion = message_or_expansion
           missing_roles = @expansion.errors.join(", ")
           super("The expanded run list includes nonexistent roles: #{missing_roles}")
+        else
+          super(message_or_expansion)
         end
       end
 
