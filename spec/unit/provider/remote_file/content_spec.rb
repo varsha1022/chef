@@ -77,7 +77,7 @@ describe Chef::Provider::RemoteFile::Content do
 
   shared_examples_for "the resource needs fetching" do
     before do
-      # FIXME: test one or the other nil, test both not nil and not equal, abuse the regexp a little
+      # Exercise the fetch path when checksums indicate the resource needs fetching
       @uri = double("URI")
       expect(URI).to receive(:parse).with(new_resource.source[0]).and_return(@uri)
     end
