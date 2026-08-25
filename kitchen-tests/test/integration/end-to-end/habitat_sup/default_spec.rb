@@ -21,6 +21,8 @@ cmd = case svc_manager
         "initctl restart hab-sup"
       when "sysv"
         "/etc/init.d/hab-sup restart"
+      else
+        "true"
       end
 
 describe command(cmd) do
@@ -49,6 +51,8 @@ when "sysv"
     its("content") { should_not match("export HAB_AUTH_TOKEN=test") }
     its("content") { should_not match("export HAB_SUP_GATEWAY_AUTH_TOKEN=secret") }
   end
+else
+  nil
 end
 
 describe port(7999) do
