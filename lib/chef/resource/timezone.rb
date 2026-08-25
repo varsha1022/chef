@@ -115,6 +115,8 @@ class Chef
             timezone current_macos_tz
           when "windows"
             timezone current_windows_tz
+          else
+            timezone nil
           end
         end
       end
@@ -135,12 +137,12 @@ class Chef
               package suse? ? "timezone" : "tzdata"
 
               shell_out!(["/usr/bin/timedatectl", "--no-ask-password", "set-timezone", new_resource.timezone])
-            else
-              case node["platform_family"]
-              # Old version of RHEL < 7 and Amazon 201X
-              when "rhel", "amazon"
-                # make sure we have the tzdata files
-                package "tzdata"
+              else
+                case node["platform_family"]
+                # Old version of RHEL < 7 and Amazon 201X
+                when "rhel", "amazon"
+                  # make sure we have the tzdata files
+                  package "tzdata"
 
                 file "/etc/sysconfig/clock" do
                   owner "root"
@@ -164,10 +166,12 @@ class Chef
                   to "/usr/share/zoneinfo/#{new_resource.timezone}"
                   not_if { ::TargetIO::File.executable?("/usr/sbin/tzdata-update") }
                 end
-              when "mac_os_x"
-                shell_out!(["sudo", "systemsetup", "-settimezone", new_resource.timezone])
+                when "mac_os_x"
+                  shell_out!(["sudo", "systemsetup", "-settimezone", new_resource.timezone])
+                else
+                  nil
+                end
               end
-            end
           end
         end
       end
