@@ -141,7 +141,7 @@ class Chef
 
           raise Chef::Exceptions::User, "Cannot determine if user #{new_resource.username} is locked for #{new_resource}" if @locked.nil?
 
-          # FIXME: should probably go on the current_resource
+          current_resource.locked = @locked
           @locked
         end
 
