@@ -101,6 +101,8 @@ class Chef
           else
             %w{make policycoreutils selinux-basics selinux-policy-default selinux-policy-dev auditd setools}
           end
+        else
+          []
         end
       end
     end
