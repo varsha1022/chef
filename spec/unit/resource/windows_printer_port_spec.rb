@@ -18,14 +18,15 @@
 require "spec_helper"
 
 describe Chef::Resource::WindowsPrinterPort do
-  let(:resource) { Chef::Resource::WindowsPrinterPort.new("63.192.209.236") }
+  let(:ipv4_address) { "63.192.209.236" }
+  let(:resource) { Chef::Resource::WindowsPrinterPort.new(ipv4_address) }
 
   it "sets resource name as :windows_printer_port" do
     expect(resource.resource_name).to eql(:windows_printer_port)
   end
 
   it "the ipv4_address property is the name_property" do
-    expect(resource.ipv4_address).to eql("63.192.209.236")
+    expect(resource.ipv4_address).to eql(ipv4_address)
   end
 
   it "sets the default action as :create" do
@@ -56,7 +57,7 @@ describe Chef::Resource::WindowsPrinterPort do
   end
 
   it "raises an error if ipv4_address isn't in X.X.X.X format" do
-    expect { resource.ipv4_address "63.192.209.236" }.not_to raise_error
+    expect { resource.ipv4_address ipv4_address }.not_to raise_error
     expect { resource.ipv4_address "a.b.c.d" }.to raise_error(ArgumentError)
   end
 end
