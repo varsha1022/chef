@@ -130,6 +130,7 @@ class Chef
                 logger.trace("#{new_resource} current version is #{$1}")
                 return $1
               end
+            else
             end
           end
           nil
