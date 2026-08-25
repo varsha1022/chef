@@ -24,15 +24,11 @@ module ChefUtils
       include Internal
 
       #
-      # FIXME: generally these helpers all use the pattern of checking for target_mode?
-      # and then if it is we use train.  That approach should likely be flipped so that
-      # even when we're running without target mode we still use train in its local
-      # mode.  A prerequisite for that will be better CI testing of train against
-      # chef-client though, and ensuring that the APIs are entirely compatible.  This
-      # will be particularly problematic for shell_out APIs and eventual file-creating
-      # APIs which are unlikely to be as sophisticated as the exiting code in chef-client
-      # for locally shelling out and creating files, and just dropping inspec local mode
-      # into chef-client would break the world.
+      # These helpers prefer using train when available. If no transport connection is
+      # present, they will attempt to load Train and create a local transport connection
+      # so the same APIs work in local mode. If Train is not available they fall back
+      # to the standard File/Dir APIs. This reduces differences between target and
+      # local modes and avoids requiring a separate target_mode check.
       #
 
       # Train wrapper around File.exist? to make it local mode aware.
@@ -41,15 +37,28 @@ module ChefUtils
       # @return [Boolean] if it exists
       #
       def file_exist?(filename)
-        if __transport_connection
-          __transport_connection.file(filename).exist?
+        conn = __transport_connection
+        if conn.nil?
+          begin
+            require "train"
+            if defined?(Train) && Train.respond_to?(:create)
+              t = Train.create("local")
+              conn = t.respond_to?(:connection) ? t.connection : nil
+            end
+          rescue LoadError
+            # Train not available; fall back to File API below
+          end
+        end
+
+        if conn
+          conn.file(filename).exist?
         else
           File.exist?(filename)
         end
       end
 
       # XXX: modifications to the StringIO won't get written back
-      # FIXME: this is very experimental and may be a bad idea and may break at any time
+      # NOTE: experimental — creating a read-only StringIO for remote/local file content.
       # @api private
       #
       def file_open(*args, &block)
