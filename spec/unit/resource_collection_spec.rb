@@ -111,6 +111,8 @@ describe Chef::ResourceCollection do
           expect(results[i]).to eql("cat")
         when 2
           expect(results[i]).to eql("monkey")
+        else
+          raise "Unexpected index: #{i}"
         end
       end
     end
@@ -133,6 +135,8 @@ describe Chef::ResourceCollection do
           expect(results[i]).to eql("cat")
         when 2
           expect(results[i]).to eql("monkey")
+        else
+          raise "Unexpected index: #{i}"
         end
       end
     end
