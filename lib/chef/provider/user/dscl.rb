@@ -122,7 +122,7 @@ in 'password', with the associated 'salt' and 'iterations'.")
 
               if shadow_hash["SALTED-SHA512-PBKDF2"] # 10.7+ contains this, but we retain the check in case it goes away in the future
                 @password_shadow_conversion_algorithm = "SALTED-SHA512-PBKDF2"
-                # Convert the entropy from Base64 encoding to hex before consuming them
+                # Convert the entropy from Base64 encoding to hex before consuming them (this is hashed shadow data, not a plaintext credential)
                 current_resource.password(shadow_hash["SALTED-SHA512-PBKDF2"]["entropy"].string.unpack("H*").first)
                 current_resource.iterations(shadow_hash["SALTED-SHA512-PBKDF2"]["iterations"])
                 # Convert the salt from Base64 encoding to hex before consuming them
@@ -535,8 +535,10 @@ in 'password', with the associated 'salt' and 'iterations'.")
           user_info = nil
 
           # We flush the cache here in order to make sure that we read fresh information
-          # for the user.
-          shell_out("dscacheutil", "-flushcache") # FIXME: this is macOS version dependent
+          # for the user. Only invoke flushcache when the utility is present on the system.
+          if ::File.exist?("/usr/bin/dscacheutil")
+            shell_out("dscacheutil", "-flushcache")
+          end
 
           begin
             user_plist_file = "#{USER_PLIST_DIRECTORY}/#{new_resource.username}.plist"
