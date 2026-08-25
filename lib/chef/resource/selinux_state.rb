@@ -160,6 +160,8 @@ class Chef
           "targeted"
         when "debian"
           "default"
+        else
+          "default"
         end
       end
     end

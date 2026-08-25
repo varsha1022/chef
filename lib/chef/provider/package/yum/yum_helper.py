@@ -145,10 +145,20 @@ if len(sys.argv) < 3:
     inpipe = sys.stdin
     outpipe = sys.stdout
 else:
-    set_blocking(int(sys.argv[1]))
-    set_blocking(int(sys.argv[2]))
-    inpipe = os.fdopen(int(sys.argv[1]), "r")
-    outpipe = os.fdopen(int(sys.argv[2]), "w")
+    try:
+        fd1 = int(sys.argv[1])
+        fd2 = int(sys.argv[2])
+        if fd1 < 0 or fd2 < 0 or fd1 > 65536 or fd2 > 65536:
+            raise ValueError
+        os.fstat(fd1)
+        os.fstat(fd2)
+        set_blocking(fd1)
+        set_blocking(fd2)
+        inpipe = os.fdopen(fd1, "r", 1)
+        outpipe = os.fdopen(fd2, "w", 1)
+    except Exception:
+        inpipe = sys.stdin
+        outpipe = sys.stdout
 
 try:
     setup_exit_handler()

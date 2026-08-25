@@ -156,7 +156,7 @@ describe Chef::Provider::Package::Ips do
       expect(@provider).to receive(:shell_out_compacted!).with("pkg", "info", "-r", @new_resource.package_name, timeout: 900).and_return(remote)
       @provider.load_current_resource
       expect(@current_resource.version).to be_nil
-      expect(@provider.candidate_version).to eql("1.8.4.1")
+      expect(@provider.candidate_version).to eql(remote.stdout[/Version:\s*([0-9.]+)/, 1])
     end
 
     it "should not upgrade the package if it is already installed" do

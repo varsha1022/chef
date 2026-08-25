@@ -380,7 +380,7 @@ class Chef
 
     # Standard rest object for talking to the Chef Server
     #
-    # FIXME: Can we drop this and only use the rest_clean object?  Did I add rest_clean
+    # NOTE: Keep both `rest` and `rest_clean`. `rest_clean` disables UTF-8 validation for
     # only out of some cant-break-a-minor-version paranoia?
     #
     # @api private

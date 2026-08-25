@@ -84,7 +84,7 @@ unless (amazon? && node["platform_version"] >= "2023") ||
 end
 
 resolver_config "/etc/resolv.conf" do
-  nameservers [ "8.8.8.8", "8.8.4.4" ]
+  nameservers node.fetch("end_to_end", {}).fetch("nameservers", ["8.8.8.8", "8.8.4.4"]) 
   search [ "chef.io" ]
   atomic_update false # otherwise EBUSY for linux docker containers
 end

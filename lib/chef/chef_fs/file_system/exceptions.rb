@@ -73,6 +73,8 @@ class Chef
               "cannot have a child created under it"
             when :read
               "cannot be read"
+            else
+              "operation not allowed"
             end
           super(entry, cause, reason)
           @operation = operation

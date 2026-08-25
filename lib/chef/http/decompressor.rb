@@ -134,6 +134,8 @@ class Chef
           case name.to_s
           when "disable_gzip"
             @disable_gzip = value
+          else
+            nil
           end
         end
       end

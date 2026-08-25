@@ -13,11 +13,13 @@ Dir["#{gem_home}/bundler/gems/*"].each do |gempath|
   next unless matches
 
   gem_name = File.basename(Dir["#{gempath}/*.gemspec"].first, ".gemspec")
-  # FIXME: should strip any valid ruby platform off of the gem_name if it matches
+  # Strip known ruby platform suffixes from the gem name if present and omit current gem instead of hard-coding
+  gem_name = gem_name.sub(/-(?:ruby|x86_64-linux|x86_64-linux-gnu|universal-mingw-ucrt|mingw32|mswin32|java|x64-mingw32|x86_64-darwin|darwin)$/, '') if gem_name
 
   next unless gem_name
 
-  # FIXME: should omit the gem which is in the current directory and not hard code chef
+  current_gemspec = Dir["./*.gemspec"].first; current_gem = current_gemspec && File.basename(current_gemspec, ".gemspec")
+  next if %w{proxifier}.include?(gem_name) || (current_gem && gem_name == current_gem)
   next if %w{chef chef-universal-mingw-ucrt proxifier}.include?(gem_name)
 
   puts "re-installing #{gem_name}..."

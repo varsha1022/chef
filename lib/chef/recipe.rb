@@ -129,7 +129,7 @@ class Chef
         name = rhash.delete("name")
         res = declare_resource(type, name)
         rhash.each do |key, value|
-          # FIXME?: we probably need a way to instance_exec a string that contains block code against the property?
+          raise ArgumentError, "Passing block code as a String is not supported; supply a Proc or block" if value.is_a?(String) && value.match?(/\b(do\b|->|lambda|proc)/)
           res.send(key, value)
         end
       end

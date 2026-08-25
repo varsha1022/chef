@@ -61,6 +61,8 @@ class Chef::Provider::Service::Windows < Chef::Provider::Service
         current_resource.enabled(true)
       when :disabled
         current_resource.enabled(false)
+      else
+        current_resource.enabled(nil)
       end
       logger.trace "#{new_resource} enabled: #{current_resource.enabled}"
 
@@ -286,6 +288,8 @@ class Chef::Provider::Service::Windows < Chef::Provider::Service
       false
     when 1
       true
+    else
+      nil
     end
   end
 
@@ -384,6 +388,8 @@ class Chef::Provider::Service::Windows < Chef::Provider::Service
     case action
     when :create
       config[:desired_access] = new_resource.desired_access if new_resource.desired_access
+    else
+      nil
     end
 
     config

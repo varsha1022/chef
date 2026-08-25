@@ -160,6 +160,7 @@ class Chef
                 elsif $1.casecmp?("no") || $1.casecmp?("none")
                   current_resource.enabled false
                 end
+              else
               end
             end
           end

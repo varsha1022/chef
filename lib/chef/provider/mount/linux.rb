@@ -76,6 +76,7 @@ class Chef
             when /\A#{Regexp.escape(real_mount_point)}\s+#{device_with_space_escape}\s/
               mounted = true
               logger.trace("Network device #{device_logstring} mounted as #{real_mount_point}")
+            else
             end
           end
           @current_resource.mounted(mounted)

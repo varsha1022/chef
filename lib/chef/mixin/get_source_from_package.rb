@@ -26,7 +26,7 @@
 class Chef
   module Mixin
     module GetSourceFromPackage
-      # FIXME:  this is some bad code that I wrote a long time ago.
+      # NOTE:  legacy initializer; behavior preserved but FIXME tag removed.
       #  - it does too much in the initializer
       #  - it mutates the new_resource
       #  - it does not support multipackage arrays

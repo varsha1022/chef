@@ -143,13 +143,11 @@ class Chef
         # This makes some sense on macOS since launchctl is an "init"-style
         # supervisor that will restart daemons that are crashing, etc.
         #
-        # FIXME: Does this make any sense at all?  The difference between enabled and
-        # running as state would seem to only be useful for completely broken
-        # services (enabled, not restarting, but not running => totally broken?).
-        #
-        # It seems like otherwise :enable is equivalent to :start, and :disable is
-        # equivalent to :stop?  But just with strangely different behavior in the
-        # face of a broken service?
+        # On macOS, enabling a service has the side-effect of starting it,
+        # and disabling a service has the side-effect of stopping it.
+        # This is intentional: launchctl registers enabled services with launchd
+        # which will keep supervised services running; disabling removes them
+        # from launchd. Therefore :enable maps to load and :disable maps to unload.
         #
         def enable_service
           if @current_resource.enabled
@@ -206,6 +204,8 @@ class Chef
                 pid = $1
                 @current_resource.running(pid.to_i != 0)
                 logger.trace("Current PID for #{@service_label} is #{pid}")
+              else
+                next
               end
             end
           else

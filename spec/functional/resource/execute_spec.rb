@@ -83,7 +83,7 @@ describe Chef::Resource::Execute do
   # commands while testing execute resource. We set it so that the resource
   # will be updated if the ENV variable is set to what we are intending
   #
-  # FIXME: yeah, but invoking ruby is slow...
+  # NOTE: invoking ruby is slow but retained here for cross-platform portability and clarity.
   describe "when parent resource sets :environment" do
     before do
       resource.environment({

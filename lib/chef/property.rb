@@ -150,12 +150,14 @@ class Chef
       # Recursively freeze the default if it isn't a lazy value.
       unless default.is_a?(DelayedEvaluator)
         visitor = lambda do |obj|
-          case obj
-          when Hash
-            obj.each_value { |value| visitor.call(value) }
-          when Array
-            obj.each { |value| visitor.call(value) }
-          end
+        case obj
+        when Hash
+          obj.each_value { |value| visitor.call(value) }
+        when Array
+          obj.each { |value| visitor.call(value) }
+        else
+          nil
+        end
           obj.freeze
         end
         visitor.call(default)
@@ -756,16 +758,18 @@ class Chef
     def deep_dup(value)
       return value if value.is_a?(DelayedEvaluator)
 
-      visitor = lambda do |obj|
-        obj = obj.dup rescue obj
-        case obj
-        when Hash
-          obj.each { |k, v| obj[k] = visitor.call(v) }
-        when Array
-          obj.each_with_index { |v, i| obj[i] = visitor.call(v) }
+        visitor = lambda do |obj|
+          obj = obj.dup rescue obj
+          case obj
+          when Hash
+            obj.each { |k, v| obj[k] = visitor.call(v) }
+          when Array
+            obj.each_with_index { |v, i| obj[i] = visitor.call(v) }
+          else
+            nil
+          end
+          obj
         end
-        obj
-      end
       visitor.call(value)
     end
 

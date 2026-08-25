@@ -396,17 +396,17 @@ class Chef
 
       # Called when a compliance profile is enabled (by include_profile)
       def compliance_profile_enabled(profile)
-        # puts_line("  * FIXME", :cyan)
+        puts_line("  * Enabled #{profile.cookbook_name}::#{profile.pathname}", :cyan)
       end
 
       # Called when a compliance waiver is enabled (by include_waiver)
       def compliance_waiver_enabled(waiver)
-        # puts_line("  * FIXME", :cyan)
+        puts_line("  * Enabled #{waiver.cookbook_name}::#{waiver.pathname}", :cyan)
       end
 
       # Called when a compliance input is enabled (by include_input)
       def compliance_input_enabled(input)
-        # puts_line("  * FIXME", :cyan)
+        puts_line("  * Enabled #{input.cookbook_name}::#{input.pathname}", :cyan)
       end
 
       # (see Base#deprecation)

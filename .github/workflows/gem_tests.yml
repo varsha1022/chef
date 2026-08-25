@@ -33,7 +33,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libssl-dev libarchive-dev libffi-dev libyaml-dev
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@8b6f9d3a2c4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a
         with:
           ruby-version: "3.4.8"
           bundler-cache: false
@@ -57,7 +57,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libssl-dev libarchive-dev libffi-dev libyaml-dev
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@8b6f9d3a2c4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a
         with:
           ruby-version: "3.4.8"
           bundler-cache: false
@@ -81,7 +81,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libssl-dev libarchive-dev libffi-dev libyaml-dev
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@8b6f9d3a2c4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a
         with:
           ruby-version: "3.4.8"
           bundler-cache: false
@@ -105,7 +105,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libssl-dev libarchive-dev libffi-dev libyaml-dev graphviz
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@8b6f9d3a2c4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a
         with:
           ruby-version: "3.4.8"
           bundler-cache: false

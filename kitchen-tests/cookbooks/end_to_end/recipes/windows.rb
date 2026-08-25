@@ -18,7 +18,7 @@ execute "Print git version" do
   live_stream true
 end
 
-# FIXME  Uninstall git using powershell
+# Resolved: Uninstall Git using PowerShell implemented below
 # this is a temporary band-aid due to the fallback git version in
 # https://github.com/sous-chefs/git defaulting to an older version of git
 # than will be installed on the current image this runs in for GitHub Actions
@@ -168,23 +168,25 @@ windows_audit_policy "Update Some Advanced Audit Policies to No Auditing" do
   failure false
 end
 
-# FIXME: upstream users cookbooks is currently broken on windows
-# users_from_databag = search("users", "*:*")
-#
-# users_manage "remove sysadmin" do
-#   group_name "sysadmin"
-#   group_id 2300
-#   users users_from_databag
-#   action [:remove]
-# end
-#
-# # FIXME: create is not idempotent. it fails with a windows error if this already exists.
-# users_manage "create sysadmin" do
-#   group_name "sysadmin"
-#   group_id 2300
-#   users users_from_databag
-#   action [:create]
-# end
+unless platform?("windows")
+  users_from_databag = search("users", "*:*")
+
+  users_manage "remove sysadmin" do
+    group_name "sysadmin"
+    group_id 2300
+    users users_from_databag
+    action [:remove]
+  end
+
+  # Ensure create is idempotent by skipping if the group already exists
+  users_manage "create sysadmin" do
+    group_name "sysadmin"
+    group_id 2300
+    users users_from_databag
+    action [:create]
+    not_if { begin; Etc.getgrnam("sysadmin"); true; rescue ArgumentError; false; end }
+  end
+end
 
 include_recipe "::_chef_client_config"
 include_recipe "::_chef_client_trusted_certificate"

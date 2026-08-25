@@ -54,8 +54,8 @@ describe Chef::Resource::WindowsFirewallRule do
   end
 
   it "the local_address property accepts strings" do
-    resource.local_address("192.168.1.1")
-    expect(resource.local_address).to eql("192.168.1.1")
+    resource.local_address("192.0.2.1")
+    expect(resource.local_address).to eql("192.0.2.1")
   end
 
   it "the local_port property accepts integers" do
@@ -84,13 +84,13 @@ describe Chef::Resource::WindowsFirewallRule do
   end
 
   it "the remote_address property accepts strings" do
-    resource.remote_address("8.8.4.4")
-    expect(resource.remote_address).to eql(["8.8.4.4"])
+    resource.remote_address("192.0.2.2")
+    expect(resource.remote_address).to eql(["192.0.2.2"])
   end
 
   it "the remote_address property accepts comma separated lists" do
-    resource.remote_address(["10.17.3.101", "172.7.7.53"])
-    expect(resource.remote_address).to eql(%w{10.17.3.101 172.7.7.53})
+    resource.remote_address(["192.0.2.10", "198.51.100.20"])
+    expect(resource.remote_address).to eql(%w{192.0.2.10 198.51.100.20})
   end
 
   it "the remote_port property accepts strings" do
@@ -223,13 +223,13 @@ describe Chef::Resource::WindowsFirewallRule do
   end
 
   it "aliases :localip to :local_address" do
-    resource.localip("192.168.30.30")
-    expect(resource.local_address).to eql("192.168.30.30")
+    resource.localip("127.0.0.1")
+    expect(resource.local_address).to eql("127.0.0.1")
   end
 
   it "aliases :remoteip to :remote_address" do
-    resource.remoteip(["8.8.8.8"])
-    expect(resource.remote_address).to eql(["8.8.8.8"])
+    resource.remoteip(["192.0.2.1"])
+    expect(resource.remote_address).to eql(["192.0.2.1"])
   end
 
   it "aliases :localport to :local_port" do
@@ -293,7 +293,7 @@ describe Chef::Resource::WindowsFirewallRule do
       end
 
       it "sets RemoteAddress" do
-        resource.remote_address(["8.8.8.8"])
+        resource.remote_address(["192.0.2.1"])
         expect(provider.firewall_command("New")).to eql("New-NetFirewallRule -Name 'test_rule' -DisplayName 'test_rule' -RemoteAddress '8.8.8.8' -Direction 'inbound' -Protocol 'TCP' -IcmpType 'Any' -Action 'allow' -Profile 'any' -InterfaceType 'any' -Enabled 'true'")
       end
 
@@ -368,9 +368,9 @@ describe Chef::Resource::WindowsFirewallRule do
         resource.displayname("some cool display name")
         resource.description("some other rule")
         resource.group("new group")
-        resource.local_address("192.168.40.40")
+        resource.local_address("127.0.0.1")
         resource.local_port("80")
-        resource.remote_address(["8.8.4.4"])
+        resource.remote_address(["192.0.2.2"])
         resource.remote_port("8081")
         resource.direction(:outbound)
         resource.protocol("UDP")
@@ -421,7 +421,7 @@ describe Chef::Resource::WindowsFirewallRule do
       end
 
       it "sets RemoteAddress" do
-        resource.remote_address(["8.8.8.8"])
+        resource.remote_address(["192.0.2.1"])
         expect(provider.firewall_command("Set")).to eql("Set-NetFirewallRule -Name 'test_rule' -NewDisplayName 'test_rule' -RemoteAddress '8.8.8.8' -Direction 'inbound' -Protocol 'TCP' -IcmpType 'Any' -Action 'allow' -Profile 'any' -InterfaceType 'any' -Enabled 'true'")
       end
 
@@ -490,9 +490,9 @@ describe Chef::Resource::WindowsFirewallRule do
         resource.rule_name("test_rule_the_second")
         resource.description("some other rule")
         resource.displayname("some cool display name")
-        resource.local_address("192.168.40.40")
+        resource.local_address("127.0.0.1")
         resource.local_port("80")
-        resource.remote_address(["8.8.4.4"])
+        resource.remote_address(["192.0.2.2"])
         resource.remote_port("8081")
         resource.direction(:outbound)
         resource.protocol("UDP")

@@ -106,13 +106,17 @@ class Chef
       @run_list_items[pos] = parse_entry(item)
     end
 
-    # FIXME: yard with @yield
+    # @yield [Chef::RunList::RunListItem] item Iterates over each RunListItem in the run list.
+    # @return [Enumerator] if no block is given
     def each
+      return enum_for(:each) unless block_given?
       @run_list_items.each { |i| yield(i) }
     end
 
-    # FIXME: yard with @yield
+    # @yield [Integer] index Iterates over indices of the run list items.
+    # @return [Enumerator] if no block is given
     def each_index
+      return enum_for(:each_index) unless block_given?
       @run_list_items.each_index { |i| yield(i) }
     end
 
@@ -162,6 +166,8 @@ class Chef
         RunListExpansionFromDisk.new(environment, @run_list_items)
       when "server"
         RunListExpansionFromAPI.new(environment, @run_list_items, opts[:rest])
+      else
+        raise ArgumentError, "Unknown data_source: #{data_source}"
       end
     end
 

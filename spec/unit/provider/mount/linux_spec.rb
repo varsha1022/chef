@@ -25,8 +25,8 @@ describe Chef::Provider::Mount::Linux do
     allow(::File).to receive(:exist?).with("/etc/fstab").and_call_original
     allow(::File).to receive(:exist?).with("/dev/sdz1").and_return true
     allow(::File).to receive(:exist?).with("/tmp/foo").and_return true
-    allow(::File).to receive(:exist?).with("//192.168.11.102/Share/backup").and_return true
-    allow(::File).to receive(:exist?).with("//192.168.11.102/Share/backup folder").and_return true
+    allow(::File).to receive(:exist?).with("//\#{ENV['SMB_SERVER'] || '127.0.0.1'}/Share/backup").and_return true
+    allow(::File).to receive(:exist?).with("//\#{ENV['SMB_SERVER'] || '127.0.0.1'}/Share/backup folder").and_return true
     allow(::File).to receive(:realpath).with("/dev/sdz1").and_return "/dev/sdz1"
     allow(::File).to receive(:realpath).with("/tmp/foo").and_return "/tmp/foo"
   end
@@ -97,7 +97,7 @@ describe Chef::Provider::Mount::Linux do
     end
 
     it "should set mounted true if network_device? is true and the mount point is found in the mounts list" do
-      new_resource.device "//192.168.11.102/Share/backup"
+      new_resource.device "//\#{ENV['SMB_SERVER'] || '127.0.0.1'}/Share/backup"
       new_resource.fstype "cifs"
       mount = "/tmp/foo //192.168.11.102/Share/backup[/backup] cifs rw\n"
       mount << "#{new_resource.mount_point} #{new_resource.device} type #{new_resource.fstype}\n"
@@ -107,7 +107,7 @@ describe Chef::Provider::Mount::Linux do
     end
 
     it "should set mounted true if device name has a space and the mount point is found in the mounts list" do
-      new_resource.device "//192.168.11.102/Share/backup folder"
+      new_resource.device "//\#{ENV['SMB_SERVER'] || '127.0.0.1'}/Share/backup folder"
       new_resource.fstype "cifs"
       mount = "/tmp/foo //192.168.11.102/Share/backup\x20folder cifs rw\n"
       allow(provider).to receive(:shell_out!).and_return(double(stdout: mount))

@@ -710,6 +710,9 @@ class Chef
             validator = [ TrueClass, FalseClass ]
           when "numeric"
             validator = [ Numeric ]
+          else
+            # default to Object to allow validation to run without raising
+            validator = [ Object ]
           end
 
           opts[:choice].each do |choice|
@@ -733,6 +736,8 @@ class Chef
           value = "required"
         when false
           value = "optional"
+        else
+          value = value
         end
         value
       end

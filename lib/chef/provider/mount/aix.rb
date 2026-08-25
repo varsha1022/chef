@@ -113,6 +113,8 @@ class Chef
             when %r{^[/\w]+\s+#{Regexp.escape(@new_resource.mount_point)}\s+}
               mounted = false
               logger.trace("Found conflicting mount point #{@new_resource.mount_point} in /etc/fstab")
+            else
+              next
             end
           end
           @current_resource.mounted(mounted)
@@ -135,6 +137,8 @@ class Chef
                          [ "-L", @new_resource.device ]
                        when :uuid
                          [ "-U", @new_resource.device ]
+                       else
+                         device_real
                        end
             command << @new_resource.mount_point
             shell_out!(command)
@@ -194,19 +198,21 @@ class Chef
           contents = []
           if @current_resource.enabled
             found_device = false
-            ::TargetIO::File.open("/etc/filesystems", "r").each_line do |line|
-              case line
-              when %r{^/.+:\s*$}
-                if /#{Regexp.escape(@new_resource.mount_point)}+:/.match?(line)
-                  found_device = true
+              ::TargetIO::File.open("/etc/filesystems", "r").each_line do |line|
+                case line
+                when %r{^/.+:\s*$}
+                  if /#{Regexp.escape(@new_resource.mount_point)}+:/.match?(line)
+                    found_device = true
+                  else
+                    found_device = false
+                  end
                 else
-                  found_device = false
+                  found_device = found_device
+                end
+                unless found_device
+                  contents << line
                 end
               end
-              unless found_device
-                contents << line
-              end
-            end
             ::TargetIO::File.open("/etc/filesystems", "w") do |fstab|
               contents.each { |line| fstab.puts line }
             end

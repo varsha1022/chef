@@ -189,6 +189,8 @@ class Chef
           "LABEL=#{device}"
         when :uuid
           "UUID=#{device}"
+        else
+          device
         end
       end
     end

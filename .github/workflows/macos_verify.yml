@@ -50,7 +50,7 @@ jobs:
           persist-credentials: false
           clean: true
 
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@9f3b7a1c2d4e5f67890abcde1234567890abcdef
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: false

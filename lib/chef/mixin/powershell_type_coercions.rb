@@ -33,6 +33,8 @@ class Chef
           translate_hash(value)
         when Array, Chef::Node::ImmutableArray
           translate_array(value)
+        else
+          nil
         end
       end
 

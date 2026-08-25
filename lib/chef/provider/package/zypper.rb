@@ -111,8 +111,10 @@ class Chef
         def resolve_source_to_version
           shell_out!("rpm -qp --queryformat '%{NAME} %{EPOCH} %{VERSION} %{RELEASE} %{ARCH}\n' #{new_resource.source}").stdout.each_line do |line|
             case line
-              when /^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)$/
-                return Version.new($1, "#{$2 == "(none)" ? "0" : $2}:#{$3}-#{$4}", $5)
+            when /^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)$/
+              return Version.new($1, "#{$2 == "(none)" ? "0" : $2}:#{$3}-#{$4}", $5)
+            else
+              next
             end
           end
         end
@@ -133,6 +135,8 @@ class Chef
             when /^Status *: out-of-date \(version (.+) installed\) *$/
               current_version = $1.strip
               logger.trace("#{new_resource} out of date version #{current_version}")
+            else
+              next
             end
           end
           current_version ||= latest_version if is_installed

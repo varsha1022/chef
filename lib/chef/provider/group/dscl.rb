@@ -65,6 +65,8 @@ class Chef
                 current_resource.gid(val)
               when "groupmembership"
                 current_resource.members(val.split(" "))
+              else
+                # fallthrough: ignore unknown keys
               end
             end
           end

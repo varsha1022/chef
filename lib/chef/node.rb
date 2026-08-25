@@ -356,7 +356,7 @@ class Chef
     # @api private
     def consume_external_attrs(ohai_data, json_cli_attrs)
       # FIXME(log): should be trace
-      logger.debug("Extracting run list from JSON attributes provided on command line")
+      logger.trace("Extracting run list from JSON attributes provided on command line")
       consume_attributes(json_cli_attrs)
 
       self.automatic_attrs = ohai_data
@@ -377,7 +377,7 @@ class Chef
     def fix_automatic_attributes
       platform, version = Chef::Platform.find_platform_and_version(self)
       # FIXME(log): should be trace
-      logger.debug("Platform is #{platform} version #{version}")
+      logger.trace("Platform is #{platform} version #{version}")
       automatic[:platform] = platform
       automatic[:platform_version] = Chef::VersionString.new(version)
       automatic[:chef_guid] = Chef::Config[:chef_guid] || ( Chef::Config[:chef_guid] = node_uuid )
@@ -390,7 +390,7 @@ class Chef
       normal_attrs_to_merge = consume_run_list(attrs)
       normal_attrs_to_merge = consume_chef_environment(normal_attrs_to_merge)
       # FIXME(log): should be trace
-      logger.debug("Applying attributes from json file")
+      logger.trace("Applying attributes from json file")
       self.normal_attrs = Chef::Mixin::DeepMerge.merge(normal_attrs, normal_attrs_to_merge)
       tags # make sure they're defined
     end

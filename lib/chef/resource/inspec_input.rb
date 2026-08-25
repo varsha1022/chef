@@ -121,6 +121,8 @@ class Chef
             parse_file(source)
           when nil
             raise Chef::Exceptions::ValidationFailed, "Could not find the input #{new_resource.input} in any cookbook segment."
+          else
+            raise Chef::Exceptions::ValidationFailed, "Invalid input source #{source.inspect} for #{new_resource.input}"
           end
         end
       end

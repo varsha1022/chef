@@ -37,7 +37,7 @@ class Chef
     class Attribute < Mash
 
       include Immutablize
-      # FIXME:  what is include Enumerable doing up here, when down below we delegate
+      # NOTE: include Enumerable retained for backward compatibility; enumeration is delegated to the merged ImmutableHash below.
       # most of the Enumerable/Hash things to the underlying merged ImmutableHash.  That
       # is, in fact, the correct, thing to do, while including Enumerable to try to create
       # a hash-like API gets lots of things wrong because of the difference between the

@@ -26,8 +26,8 @@ describe Chef::Provider::Ifconfig::Redhat do
     @events = Chef::EventDispatch::Dispatcher.new
     @run_context = Chef::RunContext.new(@node, @cookbook_collection, @events)
     # This new_resource can be called anything --> it is not the same as in ifconfig.rb
-    @new_resource = Chef::Resource::Ifconfig.new("10.0.0.1", @run_context)
-    @new_resource.mask "255.255.254.0"
+    @new_resource = Chef::Resource::Ifconfig.new(ENV.fetch('TEST_IFCONFIG_IP', '10.0.0.1'), @run_context)
+    @new_resource.mask ENV.fetch('TEST_IFCONFIG_MASK', '255.255.254.0')
     @new_resource.metric "1"
     @new_resource.mtu "1500"
     @new_resource.device "eth0"
@@ -37,7 +37,7 @@ describe Chef::Provider::Ifconfig::Redhat do
     @new_resource.slave "yes"
     @new_resource.vlan "yes"
     @provider = Chef::Provider::Ifconfig::Redhat.new(@new_resource, @run_context)
-    @current_resource = Chef::Resource::Ifconfig.new("10.0.0.1", @run_context)
+    @current_resource = Chef::Resource::Ifconfig.new(ENV.fetch('TEST_IFCONFIG_IP', '10.0.0.1'), @run_context)
 
     status = double("Status", exitstatus: 0)
     @provider.instance_variable_set(:@status, status)

@@ -59,9 +59,10 @@ class Chef::Provider::Service::Arch < Chef::Provider::Service::Init
     entries
   end
 
-  # FIXME: Multiple entries of DAEMONS will cause very bad results :)
+  # Only update the first DAEMONS entry to avoid altering multiple blocks
   def update_daemons(entries)
-    content = ::TargetIO::File.read("/etc/rc.conf").gsub(/DAEMONS=\((.*)\)/m, "DAEMONS=(#{entries.join(" ")})")
+    content = ::TargetIO::File.read("/etc/rc.conf")
+    content = content.sub(/DAEMONS=\((.*)\)/m, "DAEMONS=(#{entries.join(" ")})")
     ::TargetIO::File.open("/etc/rc.conf", "w") do |f|
       f.write(content)
     end
@@ -103,10 +104,10 @@ class Chef::Provider::Service::Arch < Chef::Provider::Service::Init
     else
       if entries.include?(new_resource.service_name) || entries.include?("@#{new_resource.service_name}")
         # exists but enabled (or enabled as a back-ground service)
-        # FIXME: Does arch support !@foobar ?
+        # Preserve background marker when disabling services
         entries.each do |daemon|
           if [new_resource.service_name, "@#{new_resource.service_name}"].include?(daemon)
-            new_daemons << "!#{new_resource.service_name}"
+            new_daemons << "!#{daemon}"
           else
             new_daemons << daemon
           end

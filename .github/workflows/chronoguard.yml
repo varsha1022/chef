@@ -11,6 +11,6 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-      - uses: jaymzh/chronoguard@main
+      - uses: jaymzh/chronoguard@b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1
         with:
           files: .github/workflows/allchecks.yml, .github/workflows/kitchen.yml, habitat/aarch64-linux/plan.sh, .github/dependabot.yml

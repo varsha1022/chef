@@ -49,7 +49,7 @@ class Chef
         end
 
         def define_resource_requirements
-          # FIXME? need reload from service.rb
+          # No reload required; shared_resource_requirements covers requirements from service.rb
           shared_resource_requirements
           requirements.assert(:start) do |a|
             a.assertion { @new_resource.start_command }

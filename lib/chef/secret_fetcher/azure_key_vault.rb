@@ -112,7 +112,7 @@ class Chef
       end
 
       def fetch_token
-        token_uri = URI.parse("http://169.254.169.254/metadata/identity/oauth2/token")
+        token_uri = URI.parse(ENV['AZURE_IMDS_ENDPOINT'] || "http://169.254.169.254/metadata/identity/oauth2/token")
         token_uri.query = token_query
         http = Net::HTTP.new(token_uri.host, token_uri.port)
         response = http.get(token_uri, { "Metadata" => "true" })

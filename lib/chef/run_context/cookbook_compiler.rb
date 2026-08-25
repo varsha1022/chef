@@ -157,7 +157,7 @@ class Chef
         # Doing a full ohai system check is costly, so only do so if we've loaded additional plugins
         if ohai_plugin_count > 0
           # FIXME(log): figure out what the ohai logger looks like here
-          ohai = Ohai::System.new.run_additional_plugins(Chef::Config[:ohai_segment_plugin_path])
+          ohai = Ohai::System.new.run_additional_plugins(Chef::Config[:ohai_segment_plugin_path]).tap { |o| logger.trace("Ohai: loaded additional plugins from #{Chef::Config[:ohai_segment_plugin_path]}") if logger.respond_to?(:trace) }
           node.consume_ohai_data(ohai)
         end
 

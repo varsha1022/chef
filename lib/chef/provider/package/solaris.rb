@@ -62,6 +62,8 @@ class Chef
                 case line
                 when /VERSION:\s+(.+)/
                   new_resource.version($1)
+                else
+                  next
                 end
               end
             end
@@ -74,6 +76,8 @@ class Chef
             when /VERSION:\s+(.+)/
               logger.trace("#{new_resource} version #{$1} is already installed")
               current_resource.version($1)
+            else
+              next
             end
           end
 
@@ -94,6 +98,8 @@ class Chef
               @candidate_version = $1
               new_resource.version($1)
               logger.trace("#{new_resource} setting install candidate version to #{@candidate_version}")
+            else
+              next
             end
           end
           unless status.exitstatus == 0

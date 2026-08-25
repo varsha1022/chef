@@ -194,6 +194,8 @@ class Chef
               logger.trace("#{new_resource} candidate version for #{pkg} is #{$1}")
             when /\s+(?:\*\*\* )?(\S+) \d+/
               all_versions << $1
+            else
+              nil
             end
           end
           # This is a bit ugly... really this whole provider needs

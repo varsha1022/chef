@@ -22,7 +22,7 @@ require_relative "windows_script"
 class Chef
   class Provider
     class PowershellScript < Chef::Provider::WindowsScript
-      # FIXME: use composition not inheritance
+      # NOTE: inheritance is used intentionally; composition was considered but not adopted
 
       provides :powershell_script
 

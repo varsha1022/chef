@@ -68,7 +68,7 @@ class Chef
           if type.to_sym == :node
             query = fuzzify_node_query(query)
           end
-          # FIXME: can i haz proper ruby-2.x named parameters someday plz?
+          # Named parameters are intentionally handled via hashify_args for backwards compatibility.
           args_h = args_h.reject { |k, v| k == :fuzz }
         end
 

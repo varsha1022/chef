@@ -71,11 +71,18 @@ class Chef
       end
 
       def describe_changes
-        # FIXME: describe what these are changing from and to
         changes = []
-        changes << "change dacl" if should_update_dacl?
-        changes << "change owner" if should_update_owner?
-        changes << "change group" if should_update_group?
+        if should_update_dacl?
+          existing = existing_descriptor.dacl
+          target = target_dacl
+          changes << "change dacl from #{existing.inspect} to #{target.inspect}"
+        end
+        if should_update_owner?
+          changes << "change owner from #{existing_descriptor.owner.inspect} to #{target_owner.inspect}"
+        end
+        if should_update_group?
+          changes << "change group from #{existing_descriptor.group.inspect} to #{target_group.inspect}"
+        end
         changes
       end
 
@@ -264,6 +271,7 @@ class Chef
           when true, nil
             flags |= CONTAINER_INHERIT_ACE
             flags |= OBJECT_INHERIT_ACE
+          else
           end
         end
 

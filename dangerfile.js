@@ -170,7 +170,7 @@ These workflow changes are gated for manual approval — please review carefully
 // Recursively collect all ${{ secrets.X }} names from a parsed YAML value tree
 function collectSecretNames(obj, found = new Set()) {
     if (typeof obj === 'string') {
-        for (const m of obj.matchAll(/\$\{\{\s*secrets\.(\w+)\s*\}\}/g)) {
+        for (const m of obj.matchAll(/\$\{\{\s*secrets\.([A-Za-z0-9_]+)\s*\}\}/g)) {
             found.add(m[1])
         }
     } else if (Array.isArray(obj)) {

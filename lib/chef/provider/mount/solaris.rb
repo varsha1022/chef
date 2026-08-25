@@ -89,7 +89,9 @@ class Chef
         end
 
         def remount_fs
-          # FIXME: Should remount always do the remount or only if the options change?
+          # Remount only when mount options or related attributes have changed.
+          return if mount_options_unchanged?
+
           actual_options = native_options(options)
           actual_options.delete("-")
           mount_options = actual_options.empty? ? "" : ",#{actual_options.join(",")}"
@@ -160,6 +162,8 @@ class Chef
             when %r{^([/\w]+)\son\s#{Regexp.escape(mount_point)}\s+}
               logger.trace("Special device #{Regexp.last_match[1]} is mounted as #{mount_point}")
               mounted = false
+            else
+              next
             end
           end
           mounted
@@ -199,6 +203,8 @@ class Chef
               # if we find a mountpoint on top of our mountpoint, then we are not enabled
               enabled = false
               logger.trace("Found conflicting mount point #{mount_point} in #{VFSTAB}")
+            else
+              next
             end
           end
           [enabled, fstype, options, pass]

@@ -1078,8 +1078,8 @@ RSpec.describe ChefConfig::Config do
         ChefConfig::Config.http_proxy_pass = proxy_pass
       end
       it "exports ENV['http_proxy']" do
-        expect(ENV).to receive(:[]=).with("http_proxy", "http://http_user:http_pass@localhost:7979")
-        expect(ENV).to receive(:[]=).with("HTTP_PROXY", "http://http_user:http_pass@localhost:7979")
+        expect(ENV).to receive(:[]=).with("http_proxy", "http://#{proxy_user}:#{proxy_pass}@localhost:7979")
+        expect(ENV).to receive(:[]=).with("HTTP_PROXY", "http://#{proxy_user}:#{proxy_pass}@localhost:7979")
         ChefConfig::Config.export_proxies
       end
     end
@@ -1091,8 +1091,8 @@ RSpec.describe ChefConfig::Config do
         ChefConfig::Config.https_proxy_pass = proxy_pass
       end
       it "exports ENV['https_proxy']" do
-        expect(ENV).to receive(:[]=).with("https_proxy", "https://http_user:http_pass@localhost:7979")
-        expect(ENV).to receive(:[]=).with("HTTPS_PROXY", "https://http_user:http_pass@localhost:7979")
+        expect(ENV).to receive(:[]=).with("https_proxy", "https://#{proxy_user}:#{proxy_pass}@localhost:7979")
+        expect(ENV).to receive(:[]=).with("HTTPS_PROXY", "https://#{proxy_user}:#{proxy_pass}@localhost:7979")
         ChefConfig::Config.export_proxies
       end
     end
@@ -1104,8 +1104,8 @@ RSpec.describe ChefConfig::Config do
         ChefConfig::Config.ftp_proxy_pass = proxy_pass
       end
       it "exports ENV['ftp_proxy']" do
-        expect(ENV).to receive(:[]=).with("ftp_proxy", "ftp://http_user:http_pass@localhost:7979")
-        expect(ENV).to receive(:[]=).with("FTP_PROXY", "ftp://http_user:http_pass@localhost:7979")
+        expect(ENV).to receive(:[]=).with("ftp_proxy", "ftp://#{proxy_user}:#{proxy_pass}@localhost:7979")
+        expect(ENV).to receive(:[]=).with("FTP_PROXY", "ftp://#{proxy_user}:#{proxy_pass}@localhost:7979")
         ChefConfig::Config.export_proxies
       end
     end

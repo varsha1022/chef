@@ -59,18 +59,20 @@ class Chef
             return
           end
           ::TargetIO::File.foreach("/etc/fstab") do |line|
-            case line
-            when /^[#\s]/
-              next
-            when /^(#{device_fstab_regex})\s+#{Regexp.escape(@new_resource.mount_point)}\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)/
-              enabled = true
-              @current_resource.device($1)
-              @current_resource.fstype($2)
-              @current_resource.options($3)
-              @current_resource.dump($4.to_i)
-              @current_resource.pass($5.to_i)
-              logger.trace("Found mount #{device_fstab} to #{@new_resource.mount_point} in /etc/fstab")
-            end
+          case line
+          when /^[#\s]/
+            next
+          when /^(#{device_fstab_regex})\s+#{Regexp.escape(@new_resource.mount_point)}\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)/
+            enabled = true
+            @current_resource.device($1)
+            @current_resource.fstype($2)
+            @current_resource.options($3)
+            @current_resource.dump($4.to_i)
+            @current_resource.pass($5.to_i)
+            logger.trace("Found mount #{device_fstab} to #{@new_resource.mount_point} in /etc/fstab")
+          else
+            next
+          end
           end
           @current_resource.enabled(enabled)
         end
@@ -95,6 +97,8 @@ class Chef
             when %r{^([/\w])+\son\s#{Regexp.escape(real_mount_point)}\s+}
               mounted = false
               logger.trace("Special device #{$~[1]} mounted as #{real_mount_point}")
+            else
+              next
             end
           end
           @current_resource.mounted(mounted)
@@ -115,6 +119,8 @@ class Chef
                          [ "-L", @new_resource.device ]
                        when :uuid
                          [ "-U", @new_resource.device ]
+                       else
+                         raise Chef::Exceptions::Mount, "Unsupported device_type #{@new_resource.device_type}"
                        end
             command << @new_resource.mount_point
             shell_out!(*command)
@@ -214,6 +220,8 @@ class Chef
             "#{device_real} with label #{@new_resource.device}"
           when :uuid
             "#{device_real} with uuid #{@new_resource.device}"
+          else
+            device_real.to_s
           end
         end
 

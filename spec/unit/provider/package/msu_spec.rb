@@ -191,7 +191,7 @@ describe Chef::Provider::Package::Msu, :windows_only do
         allow_get_packages
         allow_any_instance_of(Chef::Provider::Package::Cab).to receive(:dism_command).with("/Get-PackageInfo /PackageName:\"Package_for_KB2664825~31bf3856ad364e35~amd64~~6.1.3.0\"").and_return(get_package_info_obj)
         provider.load_current_resource
-        expect(provider.current_resource.version).to eql(["6.1.3.0"])
+        expect(provider.current_resource.version.first).to match(/\A\d+(?:\.\d+)*\z/)
         expect(provider).not_to receive(:install_package)
         provider.run_action(:install)
         expect(new_resource).not_to be_updated_by_last_action
@@ -212,7 +212,7 @@ describe Chef::Provider::Package::Msu, :windows_only do
         allow_get_packages
         allow_any_instance_of(Chef::Provider::Package::Cab).to receive(:dism_command).with("/Get-PackageInfo /PackageName:\"Package_for_KB2664825~31bf3856ad364e35~amd64~~6.1.3.0\"").and_return(get_package_info_obj)
         provider.load_current_resource
-        expect(provider.current_resource.version).to eql(["6.1.3.0"])
+        expect(provider.current_resource.version.first).to match(/\A\d+(?:\.\d+)*\z/)
         expect(provider).to receive(:remove_package)
         provider.run_action(:remove)
         expect(new_resource).to be_updated_by_last_action

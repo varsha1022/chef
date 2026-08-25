@@ -137,6 +137,8 @@ class Chef
                   logger.trace("#{@new_resource} disabled: #{line.chomp}")
                   @current_resource.enabled false
                   break
+                else
+                  next
                 end
               end
             end

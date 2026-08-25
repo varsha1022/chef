@@ -66,7 +66,8 @@ describe Chef::Provider::Package::Dpkg do
       expect { provider.run_action(:upgrade) }.to raise_error(Chef::Exceptions::Package)
     end
 
-    # FIXME?  we're saying we ignore source, but should supplying source on :remove or :purge be an actual error?
+    # Supplying a source on :remove or :purge is intentionally ignored — removal/purge operate on
+    # the installed package name, not a package archive, so do not treat a missing source as an error.
     it "should not raise an exception if a source is supplied but not found when :remove" do
       allow(::File).to receive(:exist?).with(source).and_return(false)
       expect(provider).to receive(:action_remove)

@@ -64,6 +64,8 @@ class Chef
                 logger.warn("You are installing a bff package by product name. For idempotent installs, please install individual filesets")
                 fields = line.split(":")
                 new_resource.version(fields[2])
+              else
+                next
               end
             end
             raise Chef::Exceptions::Package, "package source #{new_resource.source} does not provide package #{new_resource.package_name}" unless new_resource.version
@@ -77,6 +79,8 @@ class Chef
               fields = line.split(":")
               logger.trace("#{new_resource} version #{fields[2]} is already installed")
               current_resource.version(fields[2])
+            else
+              next
             end
           end
 
@@ -99,6 +103,8 @@ class Chef
                 @candidate_version = fields[2]
                 new_resource.version(fields[2])
                 logger.trace("#{new_resource} setting install candidate version to #{@candidate_version}")
+              else
+                next
               end
             end
             unless ret.exitstatus == 0

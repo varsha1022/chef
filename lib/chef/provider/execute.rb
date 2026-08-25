@@ -36,7 +36,7 @@ class Chef
 
       def define_resource_requirements
         if creates && creates_relative? && !cwd
-          # FIXME? move this onto the resource?
+          # Validation: require 'creates' to be an absolute path or provide a 'cwd'. This should ideally be enforced by the resource, but is validated here for compatibility.
           raise Chef::Exceptions::Execute, "Please either specify a full path for the creates property, or specify a cwd property to the #{new_resource} resource"
         end
       end

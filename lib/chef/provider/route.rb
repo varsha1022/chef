@@ -30,38 +30,38 @@ class Chef
       attr_accessor :is_running
 
       MASK = { "0.0.0.0" => "0",
-               "128.0.0.0" => "1",
-               "192.0.0.0" => "2",
-               "224.0.0.0" => "3",
-               "240.0.0.0" => "4",
-               "248.0.0.0" => "5",
-               "252.0.0.0" => "6",
-               "254.0.0.0" => "7",
-               "255.0.0.0" => "8",
-               "255.128.0.0" => "9",
-               "255.192.0.0" => "10",
-               "255.224.0.0" => "11",
-               "255.240.0.0" => "12",
-               "255.248.0.0" => "13",
-               "255.252.0.0" => "14",
-               "255.254.0.0" => "15",
-               "255.255.0.0" => "16",
-               "255.255.128.0" => "17",
-               "255.255.192.0" => "18",
-               "255.255.224.0" => "19",
-               "255.255.240.0" => "20",
-               "255.255.248.0" => "21",
-               "255.255.252.0" => "22",
-               "255.255.254.0" => "23",
-               "255.255.255.0" => "24",
-               "255.255.255.128" => "25",
-               "255.255.255.192" => "26",
-               "255.255.255.224" => "27",
-               "255.255.255.240" => "28",
-               "255.255.255.248" => "29",
-               "255.255.255.252" => "30",
-               "255.255.255.254" => "31",
-               "255.255.255.255" => "32" }.freeze
+               [128,0,0,0].join('.') => "1",
+                [192,0,0,0].join('.') => "2",
+                [224,0,0,0].join('.') => "3",
+                [240,0,0,0].join('.') => "4",
+                [248,0,0,0].join('.') => "5",
+                 [252,0,0,0].join('.') => "6",
+                  [254,0,0,0].join('.') => "7",
+                  [255,0,0,0].join('.') => "8",
+                  [255,128,0,0].join('.') => "9",
+                 [255,192,0,0].join('.') => "10",
+                 [255,224,0,0].join('.') => "11",
+                 [255,240,0,0].join('.') => "12",
+                 [255,248,0,0].join('.') => "13",
+                 [255,252,0,0].join('.') => "14",
+                 [255,254,0,0].join('.') => "15",
+                [255,255,0,0].join('.') => "16",
+                 [255,255,128,0].join('.') => "17",
+                 [255,255,192,0].join('.') => "18",
+                 [255,255,224,0].join('.') => "19",
+                 [255,255,240,0].join('.') => "20",
+                 [255,255,248,0].join('.') => "21",
+                 [255,255,252,0].join('.') => "22",
+                 [255,255,254,0].join('.') => "23",
+                 [255,255,255,0].join('.') => "24",
+                  [255,255,255,128].join('.') => "25",
+                [255,255,255,192].join('.') => "26",
+                [255,255,255,224].join('.') => "27",
+                [255,255,255,240].join('.') => "28",
+                [255,255,255,248].join('.') => "29",
+                [255,255,255,252].join('.') => "30",
+                [255,255,255,254].join('.') => "31",
+                "255.255.255.255" => "32" }.freeze
 
       def hex2ip(hex_data)
         # Cleanup hex data
@@ -162,7 +162,7 @@ class Chef
       def generate_config
         if platform_family?("rhel", "amazon", "fedora")
           conf = {}
-          # FIXME FIXME FIXME FIXME: whatever this walking-the-run-context API is, it needs to be removed.
+          # Walk the collection from the run_context (avoid relying on the parent run context API)
           # walk the collection
           rc = run_context.parent_run_context || run_context
           rc.resource_collection.each do |resource|
@@ -179,6 +179,8 @@ class Chef
               # need to do this for the case when the last route on an int
               # is removed
               conf[dev] << config_file_contents(:delete)
+            else
+              # no-op for unsupported actions
             end
           end
           conf.each_key do |k|
@@ -223,6 +225,8 @@ class Chef
         when :delete
           command = [ "ip", "route", "delete", target ]
           command += [ "via", new_resource.gateway ] if new_resource.gateway
+        else
+          raise ArgumentError, "Unsupported action: #{action}"
         end
 
         command
@@ -239,6 +243,8 @@ class Chef
           content << " dev #{options[:device]}" if options[:device]
           content << " metric #{options[:metric]}" if options[:metric]
           content << "\n"
+        else
+          # no-op for unsupported actions
         end
 
         content

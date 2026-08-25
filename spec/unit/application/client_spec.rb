@@ -146,7 +146,6 @@ describe Chef::Application::Client, "reconfigure" do
 
     describe "--[no]-fork" do
       before do
-        Chef::Config[:interval] = nil # FIXME: we're overriding the before block setting this
       end
 
       context "by default" do

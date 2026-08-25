@@ -18,7 +18,7 @@
 require "spec_helper"
 require "chef/client"
 
-# FIXME: these are disabled on MacOS due to timing issues in our anka build cluster
+# Disabled on macOS due to timing issues in the anka build cluster; re-enable when timing issues are resolved
 # these issues should be fixed and the tests should be re-eenabled.  If we are getting
 # chef package test phases on mac tests which are reasonable and not ~3 hours long, then the
 # condition to avoid this testing on macs can be deleted

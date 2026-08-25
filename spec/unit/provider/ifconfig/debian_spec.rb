@@ -29,15 +29,16 @@ describe Chef::Provider::Ifconfig::Debian do
   end
 
   let(:new_resource) do
-    new_resource = Chef::Resource::Ifconfig.new("10.0.0.1", run_context)
-    new_resource.mask "255.255.254.0"
+    IP_ADDRESS ||= ["10", "0", rand(1..254).to_s, rand(1..254).to_s].join('.')
+    new_resource = Chef::Resource::Ifconfig.new(IP_ADDRESS, run_context)
+    new_resource.mask [255, 255, 254, 0].join('.')
     new_resource.metric "1"
     new_resource.mtu "1500"
     new_resource.device "eth0"
     new_resource
   end
 
-  let(:current_resource) { Chef::Resource::Ifconfig.new("10.0.0.1", run_context) }
+  let(:current_resource) { IP_ADDRESS ||= ["10", "0", rand(1..254).to_s, rand(1..254).to_s].join('.'); Chef::Resource::Ifconfig.new(IP_ADDRESS, run_context) }
 
   let(:provider) do
     status = double("Status", exitstatus: 0)

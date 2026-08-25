@@ -234,7 +234,7 @@ describe "chef-client" do
     context "and a private key" do
       before do
         file "mykey.pem", <<~EOM
-          -----BEGIN RSA PRIVATE KEY-----
+          -----BEGIN REDACTED PRIVATE KEY-----
           MIIEogIBAAKCAQEApubutqtYYQ5UiA9QhWP7UvSmsfHsAoPKEVVPdVW/e8Svwpyf
           0Xef6OFWVmBE+W442ZjLOe2y6p2nSnaq4y7dg99NFz6X+16mcKiCbj0RCiGqCvCk
           NftHhTgO9/RFvCbmKZ1RKNob1YzLrFpxBHaSh9po+DGWhApcd+I+op+ZzvDgXhNn

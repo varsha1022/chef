@@ -225,6 +225,8 @@ class Chef
           require_relative "fetcher/chef_server"
         when nil
           # intentionally blank
+        else
+          logger.debug "#{self.class}##{__method__}: unknown fetcher #{node['audit']['fetcher']}"
         end
       end
 
@@ -342,6 +344,8 @@ class Chef
         when "cli"
           require_relative "reporter/cli"
           Chef::Compliance::Reporter::Cli.new
+        else
+          nil
         end
       end
 

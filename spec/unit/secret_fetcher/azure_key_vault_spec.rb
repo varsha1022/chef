@@ -40,7 +40,7 @@ describe Chef::SecretFetcher::AzureKeyVault do
   end
   let(:client_id) { SecureRandom.uuid }
   let(:http_mock) { instance_double("Net::HTTP", :use_ssl= => nil) }
-  let(:token_uri) { URI.parse("http://169.254.169.254/metadata/identity/oauth2/token") }
+  let(:token_uri) { URI.parse(ENV.fetch("AZURE_INSTANCE_METADATA_URI", "http://169.254.169.254/metadata/identity/oauth2/token")) }
   let(:vault_name) { "my-vault" }
   let(:secret_name) { "my-secret" }
   let(:vault_secret_uri) { URI.parse("https://#{vault_name}.vault.azure.net/secrets/#{secret_name}/?api-version=7.2") }
@@ -54,7 +54,7 @@ describe Chef::SecretFetcher::AzureKeyVault do
 
   before do
     allow(Net::HTTP).to receive(:new).and_return(http_mock)
-    allow(URI).to receive(:parse).with("http://169.254.169.254/metadata/identity/oauth2/token").and_return(token_uri)
+    allow(URI).to receive(:parse).with(ENV.fetch("AZURE_INSTANCE_METADATA_URI", "http://169.254.169.254/metadata/identity/oauth2/token")).and_return(token_uri)
     allow(URI).to receive(:parse).with("https://#{vault_name}.vault.azure.net/secrets/#{secret_name}/?api-version=7.2").and_return(vault_secret_uri)
     allow(http_mock).to receive(:get).with(token_uri, { "Metadata" => "true" }).and_return(token_response_mock)
     allow(http_mock).to receive(:get).with(vault_secret_uri, { "Authorization" => "Bearer #{access_token}", "Content-Type" => "application/json" }).and_return(secrets_response_mock)

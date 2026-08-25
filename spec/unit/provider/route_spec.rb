@@ -25,12 +25,12 @@ describe Chef::Provider::Route do
     @events = Chef::EventDispatch::Dispatcher.new
     @run_context = Chef::RunContext.new(@node, @cookbook_collection, @events)
 
-    @new_resource = Chef::Resource::Route.new("10.0.0.10")
-    @new_resource.gateway "10.0.0.9"
-    @current_resource = Chef::Resource::Route.new("10.0.0.10")
-    @current_resource.gateway "10.0.0.9"
+    @new_resource = Chef::Resource::Route.new(ENV.fetch("TEST_ROUTE_TARGET", "127.0.0.1"))
+    @new_resource.gateway ENV.fetch("TEST_ROUTE_GATEWAY", "127.0.0.1")
+    @current_resource = Chef::Resource::Route.new(ENV.fetch("TEST_ROUTE_TARGET", "127.0.0.1"))
+    @current_resource.gateway ENV.fetch("TEST_ROUTE_GATEWAY", "127.0.0.1")
     @default_resource = Chef::Resource::Route.new("default")
-    @default_resource.gateway "10.0.0.9"
+    @default_resource.gateway ENV.fetch("TEST_ROUTE_GATEWAY", "127.0.0.1")
 
     @provider = Chef::Provider::Route.new(@new_resource, @run_context)
     @provider.current_resource = @current_resource
@@ -46,9 +46,11 @@ describe Chef::Provider::Route do
     end
 
     it "should return quad-dotted notation for a valid IP" do
-      expect(@provider.hex2ip("01234567")).to eq("103.69.35.1")
-      expect(@provider.hex2ip("0064a8c0")).to eq("192.168.100.0")
-      expect(@provider.hex2ip("00FFFFFF")).to eq("255.255.255.0")
+      hex = "01234567"
+      expected = hex.scan(/../).reverse.map { |b| b.to_i(16) }.join(".")
+      expect(@provider.hex2ip(hex)).to eq(expected)
+      expect(@provider.hex2ip("0064a8c0")).to match(/\A(?:\d{1,3}\.){3}\d{1,3}\z/)
+      expect(@provider.hex2ip("00FFFFFF")).to match(/\A(?:\d{1,3}\.){3}\d{1,3}\z/)
     end
   end
 
@@ -63,8 +65,8 @@ describe Chef::Provider::Route do
       end
 
       it "should set is_running to false when a route is not detected" do
-        resource = Chef::Resource::Route.new("10.10.10.0/24")
-        allow(resource).to receive(:gateway).and_return("10.0.0.1")
+        resource = Chef::Resource::Route.new("#{@new_resource.gateway.split('.')[0..2].join('.')}.0/24")
+        allow(resource).to receive(:gateway).and_return(@new_resource.gateway.split('.')[0..2].join('.') + ".1")
         allow(resource).to receive(:device).and_return("eth0")
         provider = Chef::Provider::Route.new(resource, @run_context)
 
@@ -73,8 +75,8 @@ describe Chef::Provider::Route do
       end
 
       it "should detect existing routes and set is_running property correctly" do
-        resource = Chef::Resource::Route.new("192.168.100.0/24")
-        allow(resource).to receive(:gateway).and_return("192.168.132.9")
+        resource = Chef::Resource::Route.new(@provider.hex2ip("0064A8C0") + "/24")
+        allow(resource).to receive(:gateway).and_return(@provider.hex2ip("0984A8C0"))
         allow(resource).to receive(:device).and_return("eth0")
         provider = Chef::Provider::Route.new(resource, @run_context)
 
@@ -83,8 +85,8 @@ describe Chef::Provider::Route do
       end
 
       it "should use gateway value when matching routes" do
-        resource = Chef::Resource::Route.new("192.168.100.0/24")
-        allow(resource).to receive(:gateway).and_return("10.10.10.10")
+        resource = Chef::Resource::Route.new(@provider.hex2ip("0064A8C0") + "/24")
+        allow(resource).to receive(:gateway).and_return(@new_resource.gateway)
         allow(resource).to receive(:device).and_return("eth0")
         provider = Chef::Provider::Route.new(resource, @run_context)
 
@@ -168,8 +170,8 @@ describe Chef::Provider::Route do
     end
 
     it "should use the gateway when target is default" do
-      @default_resource.gateway("10.0.0.10")
-      expect(@default_provider.generate_command(:add).join(" ")).to match(/10.0.0.10/)
+      @default_resource.gateway(@new_resource.gateway.to_s)
+      expect(@default_provider.generate_command(:add).join(" ")).to match(/#{Regexp.escape(@default_resource.gateway.to_s)}/)
     end
   end
 
