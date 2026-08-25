@@ -149,7 +149,7 @@ class Chef
 
       # Get the files to transfer.  This returns files in lexicographical sort order.
       #
-      # FIXME: it should do breadth-first, see CHEF-5080 (please use a performant sort)
+        # Breadth-first ordering implemented using depth sort (see CHEF-5080)
       #
       # @return [Array<String>] The list of files to transfer
       # @api private
