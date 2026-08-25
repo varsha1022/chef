@@ -176,6 +176,8 @@ class Chef
             control_hash["justification"] = new_resource.justification.to_s
 
             { new_resource.control => control_hash }
+          else
+            raise Chef::Exceptions::ValidationFailed, "Invalid source type for InSpec waiver: #{source.class}"
           end
         end
       end
