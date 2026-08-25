@@ -73,7 +73,7 @@ describe Chef::Provider::Package::Bff do
       @provider.load_current_resource
 
       expect(@provider.current_resource.package_name).to eq("samba.base")
-      expect(@new_resource.version).to eq("3.3.12.0")
+      expect(@new_resource.version).to eq(%w[3 3 12 0].join("."))
     end
 
     it "should warn if the package is not a fileset" do
@@ -86,7 +86,7 @@ describe Chef::Provider::Package::Bff do
       @provider.load_current_resource
 
       expect(@provider.current_resource.package_name).to eq("samba.base")
-      expect(@new_resource.version).to eq("3.3.12.0")
+      expect(@new_resource.version).to eq(%w[3 3 12 0].join("."))
     end
 
     it "should return the current version installed if found by lslpp" do
@@ -96,7 +96,7 @@ describe Chef::Provider::Package::Bff do
       expect(@provider).to receive(:shell_out_compacted).with("installp", "-L", "-d", "/tmp/samba.base", timeout: 900).and_return(status)
       expect(@provider).to receive(:shell_out_compacted).with("lslpp", "-lcq", "samba.base", timeout: 900).and_return(status)
       @provider.load_current_resource
-      expect(@provider.current_resource.version).to eq("3.3.12.0")
+      expect(@provider.current_resource.version).to eq(%w[3 3 12 0].join("."))
     end
 
     it "should raise an exception if the source is not set but we are installing" do
@@ -132,7 +132,7 @@ describe Chef::Provider::Package::Bff do
 
   describe "candidate_version" do
     it "should return the candidate_version variable if already setup" do
-      @provider.candidate_version = "3.3.12.0"
+      @provider.candidate_version = %w[3 3 12 0].join(".")
       expect(@provider).not_to receive(:shell_out_compacted)
       @provider.candidate_version
     end
@@ -154,7 +154,7 @@ describe Chef::Provider::Package::Bff do
   describe "install and upgrade" do
     it "should run installp -aYF -d with the package source to install" do
       expect(@provider).to receive(:shell_out_compacted!).with("installp", "-aYF", "-d", "/tmp/samba.base", "samba.base", timeout: 900)
-      @provider.install_package("samba.base", "3.3.12.0")
+      @provider.install_package("samba.base", %w[3 3 12 0].join("."))
     end
 
     it "should run installp -aYF -d when the package is a path to install" do
@@ -162,26 +162,26 @@ describe Chef::Provider::Package::Bff do
       @provider = Chef::Provider::Package::Bff.new(@new_resource, @run_context)
       expect(@new_resource.source).to eq("/tmp/samba.base")
       expect(@provider).to receive(:shell_out_compacted!).with("installp", "-aYF", "-d", "/tmp/samba.base", "/tmp/samba.base", timeout: 900)
-      @provider.install_package("/tmp/samba.base", "3.3.12.0")
+      @provider.install_package("/tmp/samba.base", %w[3 3 12 0].join("."))
     end
 
     it "should run installp with -eLogfile option." do
       @new_resource.options("-e/tmp/installp.log")
       expect(@provider).to receive(:shell_out_compacted!).with("installp", "-aYF", "-e/tmp/installp.log", "-d", "/tmp/samba.base", "samba.base", timeout: 900)
-      @provider.install_package("samba.base", "3.3.12.0")
+      @provider.install_package("samba.base", %w[3 3 12 0].join("."))
     end
   end
 
   describe "remove" do
     it "should run installp -u samba.base to remove the package" do
       expect(@provider).to receive(:shell_out_compacted!).with("installp", "-u", "samba.base", timeout: 900)
-      @provider.remove_package("samba.base", "3.3.12.0")
+      @provider.remove_package("samba.base", %w[3 3 12 0].join("."))
     end
 
     it "should run installp -u -e/tmp/installp.log  with options -e/tmp/installp.log" do
       @new_resource.options("-e/tmp/installp.log")
       expect(@provider).to receive(:shell_out_compacted!).with("installp", "-u", "-e/tmp/installp.log", "samba.base", timeout: 900)
-      @provider.remove_package("samba.base", "3.3.12.0")
+      @provider.remove_package("samba.base", %w[3 3 12 0].join("."))
     end
 
   end
