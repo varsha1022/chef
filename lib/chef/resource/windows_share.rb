@@ -179,6 +179,8 @@ class Chef
           when 0 then f_users << stripped_account(perm["AccountName"]) # 0 full control
           when 1 then c_users << stripped_account(perm["AccountName"]) # 1 == change
           when 2 then r_users << stripped_account(perm["AccountName"]) # 2 == read
+          else
+            next
           end
         end
         [f_users, c_users, r_users]
