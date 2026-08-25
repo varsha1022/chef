@@ -115,6 +115,8 @@ class Chef
                 raise ArgumentError, "Validation map has unknown check: #{check}"
               end
             end
+          else
+            raise ArgumentError, "Validation map has unknown validation: #{validation.inspect}"
           end
         end
         opts
