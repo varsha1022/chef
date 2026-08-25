@@ -20,7 +20,7 @@
 require "spec_helper"
 require "chef/resource/apt_preference"
 
-# FIXME: provider has been moved to a custom resource, should migrate the unit tests
+# NOTE: Provider has been moved to a custom resource; migrate the unit tests to resource specs.
 #
 describe "Chef::Provider::AptPreference" do
   let(:node) { Chef::Node.new }
