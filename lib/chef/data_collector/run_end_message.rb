@@ -160,7 +160,7 @@ class Chef
           "unknown identity (due to #{e.class})"
         end
 
-        # FIXME: This is likely necessary due to the same lazy issue with properties and failing resources?
+        # NOTE: Keep the rescue to guard against lazy-evaluated properties raising errors when reporting resource state.
         #
         # @return [Hash] the resource's reported state properties
         #
