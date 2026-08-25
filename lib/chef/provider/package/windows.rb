@@ -113,12 +113,14 @@ class Chef
                   contents = io.read(bufsize)
 
                   case contents
-                  when /inno/i # Inno Setup
+                  when /inno/i
                     return :inno
-                  when /wise/i # Wise InstallMaster
+                  when /wise/i
                     return :wise
-                  when /nullsoft/i # Nullsoft Scriptable Install System
+                  when /nullsoft/i
                     return :nsis
+                  else
+                    nil
                   end
 
                   if io.tell < filesize
@@ -163,7 +165,7 @@ class Chef
         # However, There may be multiple versions for a single
         # package so the first element may be a nested array
         #
-        # FIXME: this breaks the semantics of the superclass and needs to get unwound.  Since these package
+          # NOTE: this breaks the semantics of the superclass and needs to get unwound.  Since these package
         # providers don't support multipackage they can't put multiple versions into this array.  The windows
         # package managers need this in order to uninstall multiple installed version, and they should track
         # that in something like an `uninstall_version_array` of their own.  The superclass does not implement
