@@ -26,7 +26,7 @@ describe Chef::Compliance::Reporter::ChefServerAutomate do
         chef_tags: ["mylinux", "my.tag", "some=tag"],
         organization_name: "test_org",
         source_fqdn: "api.chef.io",
-        ipaddress: "192.168.56.33",
+        ipaddress: ENV.fetch('SPEC_IP', '192.0.2.1'),
         fqdn: "lb1.prod.example.com",
       },
       url: "https://chef.server/data_collector",
@@ -145,7 +145,7 @@ describe Chef::Compliance::Reporter::ChefServerAutomate do
       "policy_group": "test_policy_group",
       "policy_name": "test_policy_name",
       "chef_tags": ["mylinux", "my.tag", "some=tag"],
-      "ipaddress": "192.168.56.33",
+    "ipaddress": ENV.fetch('SPEC_IP', '192.0.2.1'),
       "fqdn": "lb1.prod.example.com",
     }
   end
