@@ -21,6 +21,8 @@ cmd = case svc_manager
         "initctl restart hab-sup"
       when "sysv"
         "/etc/init.d/hab-sup restart"
+      else
+        nil
       end
 
 describe command(cmd) do
