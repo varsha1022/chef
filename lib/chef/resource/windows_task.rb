@@ -764,6 +764,8 @@ class Chef
             # TODO: handle option for this trigger
           when ::Win32::TaskScheduler::AT_SYSTEMSTART
             # TODO: handle option for this trigger
+          else
+            nil
           end
         end
 
@@ -867,6 +869,8 @@ class Chef
             "nov"
           when 12
             "dec"
+          else
+            nil
           end
         end
 
@@ -885,6 +889,8 @@ class Chef
             ::Win32::TaskScheduler::TASK_RUNLEVEL_HIGHEST
           when :limited
             ::Win32::TaskScheduler::TASK_RUNLEVEL_LUA
+          else
+            nil
           end
         end
 
