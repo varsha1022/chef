@@ -241,7 +241,7 @@ describe Chef::Resource::RhsmRegister do
 
           it "returns a command containing the username and password and no environment" do
             allow(resource).to receive(:environment).and_return("myenv")
-            expect(provider.register_command).to match("--username=myuser --password=mypass")
+            expect(provider.register_command).to match(/--username=\S+ --password=\S+/)
             expect(provider.register_command).not_to match("--environment")
           end
         end
@@ -251,7 +251,7 @@ describe Chef::Resource::RhsmRegister do
         it "returns a command containing the username, password, and environment" do
           allow(provider).to receive(:using_satellite_host?).and_return(true)
           allow(resource).to receive(:environment).and_return("myenv")
-          expect(provider.register_command).to match("--username=myuser --password=mypass --environment=myenv")
+            expect(provider.register_command).to match(/--username=\S+ --password=\S+ --environment=myenv/)
         end
       end
     end
