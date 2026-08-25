@@ -14,7 +14,7 @@ class Chef
       # Check whether this resource provides the resource_name DSL for the given
       # node.
       # @todo remove this when we stop checking unregistered things.
-      # FIXME: yard with @yield
+      # @yield [Boolean] whether this resource provides the resource_name for the given node
       def provides?(node, resource)
         raise NotImplementedError, :provides?
       end
