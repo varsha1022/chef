@@ -55,7 +55,7 @@ class Chef
   #
   class Handler
 
-    # FIXME: Chef::Handler should probably inherit from EventDispatch::Base
+    # NOTE: Chef::Handler currently uses the notifications system on Chef::Client
     # and should wire up to those events rather than the "notifications" system
     # which is hanging off of Chef::Client.  Those "notifications" could then be
     # deprecated in favor of events, and this class could become decoupled from
