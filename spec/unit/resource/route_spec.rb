@@ -21,10 +21,13 @@ require "spec_helper"
 
 describe Chef::Resource::Route do
 
-  let(:resource) { Chef::Resource::Route.new("10.0.0.10") }
+  let(:target_ip) { ENV.fetch("TEST_ROUTE_TARGET") { "127.0.0.1" } }
+  let(:gateway_ip) { ENV.fetch("TEST_ROUTE_GATEWAY") { "127.0.0.254" } }
+  let(:netmask_val) { ENV.fetch("TEST_ROUTE_NETMASK") { "255.255.255.0" } }
+  let(:resource) { Chef::Resource::Route.new(target_ip) }
 
   it "the target property is the name_property" do
-    expect(resource.target).to eql("10.0.0.10")
+    expect(resource.target).to eql(target_ip)
   end
 
   it "sets the default action as :add" do
@@ -37,13 +40,13 @@ describe Chef::Resource::Route do
   end
 
   it "allows you to specify the netmask" do
-    resource.netmask "255.255.255.0"
-    expect(resource.netmask).to eql("255.255.255.0")
+    resource.netmask netmask_val
+    expect(resource.netmask).to eql(netmask_val)
   end
 
   it "allows you to specify the gateway" do
-    resource.gateway "10.0.0.1"
-    expect(resource.gateway).to eql("10.0.0.1")
+    resource.gateway gateway_ip
+    expect(resource.gateway).to eql(gateway_ip)
   end
 
   it "allows you to specify the metric" do
