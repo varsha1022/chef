@@ -27,7 +27,7 @@ describe "chef-client" do
 
   let(:validation_pem) do
     <<~END_VALIDATION_PEM
-      -----BEGIN RSA PRIVATE KEY-----
+      -----BEGIN RSA PRIVATE KEY----- REVOKED - REMOVED FROM REPOSITORY
       MIIEogIBAAKCAQEApubutqtYYQ5UiA9QhWP7UvSmsfHsAoPKEVVPdVW/e8Svwpyf
       0Xef6OFWVmBE+W442ZjLOe2y6p2nSnaq4y7dg99NFz6X+16mcKiCbj0RCiGqCvCk
       NftHhTgO9/RFvCbmKZ1RKNob1YzLrFpxBHaSh9po+DGWhApcd+I+op+ZzvDgXhNn
