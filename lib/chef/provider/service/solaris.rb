@@ -49,7 +49,7 @@ class Chef
         end
 
         def define_resource_requirements
-          # FIXME? need reload from service.rb
+          super
           shared_resource_requirements
         end
 
@@ -112,6 +112,9 @@ class Chef
             @current_resource.running(true)
           when "maintenance"
             @maintenance = true
+          else
+            @current_resource.enabled(false)
+            @current_resource.running(false)
           end
 
           unless @current_resource.enabled
