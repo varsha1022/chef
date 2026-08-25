@@ -145,7 +145,7 @@ describe Chef::Provider::RemoteFile::FTP do
     end
 
     context "and the URI contains a username and password" do
-      let(:uri) { URI.parse("ftp://the_user:the_password@opscode.com/seattle.txt") }
+      let(:uri) { URI.parse("ftp://the_user:#{::ENV.fetch('TEST_FTP_PASSWORD','REDACTED')}@opscode.com/seattle.txt") }
 
       it "should use authenticated ftp when userinfo is provided" do
         expect(ftp).to receive(:login).with("the_user", "the_password")
@@ -154,7 +154,7 @@ describe Chef::Provider::RemoteFile::FTP do
     end
 
     context "and the uri sets the typecode to ascii" do
-      let(:uri) { URI.parse("ftp://the_user:the_password@opscode.com/seattle.txt;type=a") }
+      let(:uri) { URI.parse("ftp://the_user:#{::ENV.fetch('TEST_FTP_PASSWORD','REDACTED')}@opscode.com/seattle.txt;type=a") }
 
       it "fetches the file with ascii typecode set" do
         expect(ftp).to receive(:voidcmd).with("TYPE A").once
@@ -164,7 +164,7 @@ describe Chef::Provider::RemoteFile::FTP do
     end
 
     context "and the uri sets the typecode to image" do
-      let(:uri) { URI.parse("ftp://the_user:the_password@opscode.com/seattle.txt;type=i") }
+      let(:uri) { URI.parse("ftp://the_user:#{::ENV.fetch('TEST_FTP_PASSWORD','REDACTED')}@opscode.com/seattle.txt;type=i") }
 
       it "should accept image for the typecode" do
         expect(ftp).to receive(:voidcmd).with("TYPE I").once
@@ -200,12 +200,12 @@ describe Chef::Provider::RemoteFile::FTP do
 
     context "and proxying is enabled" do
       before do
-        stub_const("ENV", "ftp_proxy" => "socks5://bill:ted@socks.example.com:5000")
+        stub_const("ENV", "ftp_proxy" => "socks5://bill:#{::ENV.fetch('TEST_PROXY_PASSWORD','REDACTED')}@socks.example.com:5000")
       end
 
       it "fetches the file via the proxy" do
         current_socks_server = ENV["SOCKS_SERVER"]
-        expect(ENV).to receive(:[]=).with("SOCKS_SERVER", "socks5://bill:ted@socks.example.com:5000").ordered
+        expect(ENV).to receive(:[]=).with("SOCKS_SERVER", "socks5://bill:#{::ENV.fetch('TEST_PROXY_PASSWORD','REDACTED')}@socks.example.com:5000").ordered
         expect(ENV).to receive(:[]=).with("SOCKS_SERVER", current_socks_server).ordered
         result = fetcher.fetch
         expect(result).to equal(tempfile)
