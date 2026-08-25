@@ -40,7 +40,7 @@ class Chef
         @default_guard_interpreter = :default
       end
 
-      # FIXME: remove this and use an execute sub-resource instead of inheriting from Execute
+      # NOTE: This resource intentionally inherits from Execute for compatibility; refactor to an execute sub-resource in a future major release.
       def command(arg = nil)
         super
         unless arg.nil?
