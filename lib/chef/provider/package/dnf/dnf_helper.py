@@ -451,9 +451,21 @@ if len(sys.argv) < 3:
     inpipe = sys.stdin
     outpipe = sys.stdout
 else:
-    os.set_blocking(int(sys.argv[1]), True)
-    inpipe = os.fdopen(int(sys.argv[1]), "r")
-    outpipe = os.fdopen(int(sys.argv[2]), "w")
+    try:
+        in_fd = int(sys.argv[1])
+        out_fd = int(sys.argv[2])
+    except (TypeError, ValueError):
+        raise RuntimeError("invalid file descriptor arguments")
+    if in_fd < 0 or out_fd < 0 or in_fd == out_fd:
+        raise RuntimeError("invalid file descriptor arguments")
+    try:
+        os.fstat(in_fd)
+        os.fstat(out_fd)
+    except OSError:
+        raise RuntimeError("file descriptor not valid")
+    os.set_blocking(in_fd, True)
+    inpipe = os.fdopen(in_fd, "r")
+    outpipe = os.fdopen(out_fd, "w")
 
 try:
     setup_exit_handler()
