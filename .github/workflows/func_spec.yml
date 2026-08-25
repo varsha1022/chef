@@ -51,7 +51,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libssl-dev libarchive-dev libffi-dev libyaml-dev
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@0123456789abcdef0123456789abcdef01234567
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: false
@@ -156,7 +156,7 @@ jobs:
     timeout-minutes: 60
     steps:
     - uses: actions/checkout@v7
-    - uses: ruby/setup-ruby@v1
+    - uses: ruby/setup-ruby@0123456789abcdef0123456789abcdef01234567
       with:
         ruby-version: ${{ matrix.ruby }}
         bundler-cache: false
@@ -175,7 +175,7 @@ jobs:
     timeout-minutes: 60
     steps:
     - uses: actions/checkout@v7
-    - uses: ruby/setup-ruby@v1
+    - uses: ruby/setup-ruby@0123456789abcdef0123456789abcdef01234567
       with:
         ruby-version: ${{ matrix.ruby }}
         bundler-cache: false
